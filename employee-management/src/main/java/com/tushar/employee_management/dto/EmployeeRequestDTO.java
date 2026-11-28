@@ -1,0 +1,29 @@
+package com.tushar.employee_management.dto;
+
+import java.time.LocalDate;
+import com.tushar.employee_management.employee.EmploymentStatus;
+import com.tushar.employee_management.employee.EmploymentType;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.PastOrPresent;
+import jakarta.validation.constraints.Size;
+
+public record EmployeeRequestDTO(
+        @NotBlank(message = "Employee name cannot be blank") @Size(max = 160) String name,
+        String firstName,
+        String lastName,
+        @Email(message = "Email address is invalid") @Size(max = 254) String email,
+        @Size(max = 40) String phoneNumber,
+        @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
+        String gender,
+        @PastOrPresent(message = "Date of joining cannot be in the future") LocalDate dateOfJoining,
+        @NotBlank(message = "Department cannot be blank") @Size(max = 120) String department,
+        Long departmentId,
+        String designation,
+        Long designationId,
+        EmploymentType employmentType,
+        EmploymentStatus employmentStatus,
+        Long reportingManagerId,
+        @Size(max = 2000) String address) {
+}

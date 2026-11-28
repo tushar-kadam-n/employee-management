@@ -1,0 +1,25 @@
+# Spring Boot / Maven build output
+employee-management/target/
+
+# Frontend dependencies and build output
+employee-management-ui/node_modules/
+employee-management-ui/dist/
+employee-management-ui/dist-ssr/
+
+# Local environment files
+.env
+.env.*
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+
+# Local logs and transient files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*

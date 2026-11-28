@@ -1,0 +1,3 @@
+package com.tushar.employee_management.leave;
+
+public enum LeaveStatus { PENDING, APPROVED, REJECTED }
