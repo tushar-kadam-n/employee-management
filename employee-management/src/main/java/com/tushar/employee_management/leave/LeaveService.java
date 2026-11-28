@@ -37,8 +37,9 @@ public class LeaveService {
     }
 
     @Transactional
-    public LeaveRequestResponse decide(Long id, LeaveStatus status) {
+    public LeaveRequestResponse decide(Long id, LeaveStatus status, String reason) {
         if (status==LeaveStatus.PENDING) throw new EmployeeValidationException("A leave request can only be approved or rejected");
+        if (status!=LeaveStatus.APPROVED&&status!=LeaveStatus.REJECTED) throw new EmployeeValidationException("Choose approved or rejected as the decision");
         LeaveRequest request=requests.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Leave request not found"));
         if (request.getStatus()!=LeaveStatus.PENDING) throw new BusinessConflictException("Only pending leave requests can be reviewed");
         if (status==LeaveStatus.APPROVED) {
@@ -48,7 +49,17 @@ public class LeaveService {
             if (balance.getRemaining()<days) throw new BusinessConflictException("Insufficient leave balance");
             balance.setUsed(balance.getUsed()+days); balances.save(balance);
         }
+        if(status==LeaveStatus.REJECTED&&(reason==null||reason.isBlank())) throw new EmployeeValidationException("A reason is required when rejecting a leave request");
+        request.setDecisionReason(reason==null||reason.isBlank()?null:reason.trim());
         request.setStatus(status); return map(requests.save(request));
+    }
+
+    @Transactional
+    public void cancel(Long id,Long actorId,boolean mayCancelForOthers){
+        LeaveRequest request=requests.findById(id).orElseThrow(()->new EmployeeNotFoundException("Leave request not found"));
+        if(!mayCancelForOthers&&!request.getEmployee().getId().equals(actorId))throw new org.springframework.security.access.AccessDeniedException("You can only cancel your own leave request");
+        if(request.getStatus()!=LeaveStatus.PENDING)throw new BusinessConflictException("Only pending leave requests can be cancelled");
+        request.setStatus(LeaveStatus.CANCELLED);requests.save(request);
     }
 
     @Transactional
@@ -64,5 +75,5 @@ public class LeaveService {
         });
     }
     private LeaveBalanceResponse toBalance(LeaveBalance b) { return new LeaveBalanceResponse(b.getEmployee().getId(),b.getLeaveType().getId(),b.getLeaveType().getName(),b.getLeaveYear(),b.getEntitled(),b.getUsed(),b.getRemaining()); }
-    private LeaveRequestResponse map(LeaveRequest r) { return new LeaveRequestResponse(r.getId(),r.getEmployee().getId(),r.getEmployee().getName(),r.getLeaveType().getId(),r.getLeaveType().getName(),r.getStartDate(),r.getEndDate(),r.getReason(),r.getStatus(),r.getRequestedAt()); }
+    private LeaveRequestResponse map(LeaveRequest r) { return new LeaveRequestResponse(r.getId(),r.getEmployee().getId(),r.getEmployee().getName(),r.getLeaveType().getId(),r.getLeaveType().getName(),r.getStartDate(),r.getEndDate(),r.getReason(),r.getStatus(),r.getRequestedAt(),r.getDecisionReason()); }
 }

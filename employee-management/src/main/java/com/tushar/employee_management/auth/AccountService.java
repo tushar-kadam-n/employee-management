@@ -18,11 +18,15 @@ public class AccountService {
     private final UserAccountRepository accounts;
     private final EmployeeRepository employees;
     private final PasswordEncoder passwordEncoder;
+    private final AccountActionService accountActions;
+    private final UserSessionRepository sessions;
 
-    public AccountService(UserAccountRepository accounts, EmployeeRepository employees, PasswordEncoder passwordEncoder) {
+    public AccountService(UserAccountRepository accounts, EmployeeRepository employees, PasswordEncoder passwordEncoder, AccountActionService accountActions, UserSessionRepository sessions) {
         this.accounts = accounts;
         this.employees = employees;
         this.passwordEncoder = passwordEncoder;
+        this.accountActions = accountActions;
+        this.sessions = sessions;
     }
 
     @Transactional(readOnly = true)
@@ -32,6 +36,7 @@ public class AccountService {
 
     @Transactional
     public AccountResponse create(AccountCreateRequest request) {
+        validatePassword(request.password());
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (accounts.existsByEmailIgnoreCase(email)) throw new BusinessConflictException("An account with this email already exists.");
         Employee employee = request.employeeId() == null ? null : employees.findById(request.employeeId())
@@ -44,11 +49,13 @@ public class AccountService {
         account.setPasswordHash(passwordEncoder.encode(request.password()));
         account.setRole(request.role());
         account.setEnabled(true);
+        account.setEmailVerified(false);
         account = accounts.save(account);
         if (employee != null) {
             employee.setUserAccount(account);
             employees.save(employee);
         }
+        accountActions.sendVerification(account);
         return toResponse(account);
     }
 
@@ -58,7 +65,7 @@ public class AccountService {
         if (account.getId().equals(currentUser.getId()) && account.getRole() != role) throw new AccessDeniedException("You cannot change your own role.");
         if (account.getRole() != role) {
             account.setRole(role);
-            account.invalidateTokens();
+            invalidateSessions(account);
         }
         return toResponse(account);
     }
@@ -69,9 +76,31 @@ public class AccountService {
         if (account.getId().equals(currentUser.getId()) && !enabled) throw new AccessDeniedException("You cannot disable your own account.");
         if (account.isEnabled() != enabled) {
             account.setEnabled(enabled);
-            account.invalidateTokens();
+            invalidateSessions(account);
         }
         return toResponse(account);
+    }
+
+    @Transactional
+    public AccountResponse updateEmployeeLink(Long id, Long employeeId) {
+        UserAccount account = accounts.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Account not found"));
+        Employee newEmployee = employeeId == null ? null : employees.findById(employeeId)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
+        Employee currentEmployee = employees.findByUserAccount_Id(id).orElse(null);
+        if (currentEmployee != null && currentEmployee != newEmployee) currentEmployee.setUserAccount(null);
+        if (newEmployee != null) {
+            if (newEmployee.getUserAccount() != null && !newEmployee.getUserAccount().getId().equals(id))
+                throw new BusinessConflictException("This employee is already linked to another account.");
+            newEmployee.setUserAccount(account);
+        }
+        account.invalidateTokens();
+        return toResponse(account);
+    }
+
+    private void invalidateSessions(UserAccount account) {
+        account.invalidateTokens();
+        var now = java.time.Instant.now();
+        sessions.findByAccount_IdAndRevokedAtIsNull(account.getId()).forEach(session -> session.revoke(now));
     }
 
     @Transactional(readOnly = true)
@@ -82,6 +111,11 @@ public class AccountService {
     private AccountResponse toResponse(UserAccount account) {
         Long employeeId = employees.findByUserAccount_Id(account.getId()).map(Employee::getId).orElse(null);
         return new AccountResponse(account.getId(), account.getEmail(), account.getRole(), account.isEnabled(),
-                account.getCreatedAt(), account.getLastLoginAt(), employeeId);
+                account.getCreatedAt(), account.getLastLoginAt(), employeeId, account.isEmailVerified(), account.isMobileVerified());
+    }
+
+    private void validatePassword(String password) {
+        if(password.length()<12||password.length()>72||!password.matches(".*[a-z].*")||!password.matches(".*[A-Z].*")||!password.matches(".*\\d.*")||!password.matches(".*[^A-Za-z0-9].*"))
+            throw new com.tushar.employee_management.employee.EmployeeValidationException("Use 12-72 characters with lowercase, uppercase, a number, and a symbol.");
     }
 }

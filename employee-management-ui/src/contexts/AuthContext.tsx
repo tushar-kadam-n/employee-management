@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { login as loginRequest, logout as logoutRequest } from '../services/auth'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { getCurrentUser, login as loginRequest, logout as logoutRequest, refreshSession } from '../services/auth'
 import { setAccessToken } from '../services/api'
 import type { CurrentUser } from '../types/auth'
 
@@ -15,12 +15,25 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const bootstrapStarted = useRef(false)
 
   useEffect(() => {
-    const onUnauthorized = () => { setAccessToken(null); setUser(null) }
+    const onUnauthorized = () => { setAccessToken(null); setUser(null); setLoading(false) }
+    const onRestored = (event: Event) => setUser((event as CustomEvent<CurrentUser>).detail)
     window.addEventListener('ems:unauthorized', onUnauthorized)
-    return () => window.removeEventListener('ems:unauthorized', onUnauthorized)
+    window.addEventListener('ems:session-restored', onRestored)
+    if (!bootstrapStarted.current) {
+      bootstrapStarted.current = true
+      void refreshSession().then(async response => {
+        setAccessToken(response.accessToken)
+        setUser(await getCurrentUser())
+      }).catch(() => { setAccessToken(null); setUser(null) }).finally(() => setLoading(false))
+    }
+    return () => {
+      window.removeEventListener('ems:unauthorized', onUnauthorized)
+      window.removeEventListener('ems:session-restored', onRestored)
+    }
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {

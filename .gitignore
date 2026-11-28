@@ -1,5 +1,6 @@
 # Spring Boot / Maven build output
 employee-management/target/
+employee-management/uploads/
 
 # Frontend dependencies and build output
 employee-management-ui/node_modules/

@@ -20,6 +20,7 @@ export function SettingsPage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (newPassword.length < 12) { setToast({ message: 'Use at least 12 characters for the new password.', type: 'error' }); return }
+    if (!/[a-z]/.test(newPassword) || !/[A-Z]/.test(newPassword) || !/\d/.test(newPassword) || !/[^A-Za-z0-9]/.test(newPassword)) { setToast({ message: 'Include lowercase, uppercase, a number, and a symbol.', type: 'error' }); return }
     if (newPassword !== confirmPassword) { setToast({ message: 'The new password entries do not match.', type: 'error' }); return }
     setSaving(true)
     try {
@@ -37,7 +38,7 @@ export function SettingsPage() {
         <div className="settings-content"><label className="settings-select-label">Theme<select value={theme} onChange={event => setTheme(event.target.value as typeof theme)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select></label><p className="settings-help">System default follows your operating system appearance. Your selection is saved locally.</p></div>
       </section>
       <section className="table-card settings-card"><div className="table-card-header"><div><h2>Account</h2><p>Account information and password management.</p></div></div>
-        <div className="settings-account-info"><span>Email</span><strong>{user?.email}</strong><span>Role</span><strong>{user?.role}</strong><span>Status</span><strong>{user?.enabled ? 'Active' : 'Disabled'}</strong></div>
+        <div className="settings-account-info"><span>Email</span><strong>{user?.email}</strong><span>Role</span><strong>{user?.role}</strong><span>Status</span><strong>{user?.enabled ? 'Active' : 'Disabled'}</strong><span>Email verification</span><strong>{user?.emailVerified?'Verified':'Pending'}</strong><span>Mobile verification</span><strong>{user?.mobileVerified?'Verified':'Pending'}</strong></div>
         <form className="employee-form password-form" onSubmit={event => void submit(event)}><h3>Change password</h3>
           <label>Current password<input required autoComplete="current-password" type="password" value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} /></label>
           <label>New password<input required minLength={12} autoComplete="new-password" type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} /><small>Use at least 12 characters.</small></label>

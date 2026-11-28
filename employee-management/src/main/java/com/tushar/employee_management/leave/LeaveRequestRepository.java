@@ -9,4 +9,5 @@ public interface LeaveRequestRepository extends JpaRepository<LeaveRequest, Long
     List<LeaveRequest> findAllByOrderByRequestedAtDesc();
     List<LeaveRequest> findByEmployee_IdOrderByRequestedAtDesc(Long employeeId);
     boolean existsByEmployee_Id(Long employeeId);
+    long countByStatus(LeaveStatus status);
 }

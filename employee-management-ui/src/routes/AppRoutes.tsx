@@ -10,14 +10,17 @@ import { LeavePage } from '../pages/LeavePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../pages/AuthActionPages'
+import { AccountsPage } from '../pages/AccountsPage'
 import { useAuth } from '../contexts/AuthContext'
 import type { UserRole } from '../types/auth'
 
-function homeFor(role: UserRole) { return role === 'EMPLOYEE' ? '/profile' : role === 'MANAGER' ? '/employees' : '/' }
+function homeFor(_role: UserRole) { return '/' }
 
 function RequireAuth() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const location = useLocation()
+  if (loading) return <main className="login-screen" aria-label="Restoring session"><div className="spinner" /></main>
   return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: location.pathname }} />
 }
 
@@ -27,16 +30,20 @@ function RoleRoute({ roles, children }: { roles: UserRole[]; children: ReactNode
 }
 
 function LoginRoute() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+  if (loading) return <main className="login-screen" aria-label="Restoring session"><div className="spinner" /></main>
   return user ? <Navigate to={homeFor(user.role)} replace /> : <LoginPage />
 }
 
 export function AppRoutes() {
   return <BrowserRouter><Routes>
     <Route path="/login" element={<LoginRoute />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <Route path="/verify-email" element={<VerifyEmailPage />} />
     <Route element={<RequireAuth />}>
       <Route element={<AppLayout />}>
-        <Route index element={<RoleRoute roles={['ADMIN', 'HR']}><DashboardPage /></RoleRoute>} />
+        <Route index element={<DashboardPage />} />
         <Route path="employees" element={<RoleRoute roles={['ADMIN', 'HR', 'MANAGER']}><EmployeesPage /></RoleRoute>} />
         <Route path="employees/:id" element={<RoleRoute roles={['ADMIN', 'HR', 'MANAGER']}><EmployeeDetailPage /></RoleRoute>} />
         <Route path="departments" element={<RoleRoute roles={['ADMIN', 'HR', 'MANAGER']}><DepartmentsPage /></RoleRoute>} />
@@ -45,6 +52,7 @@ export function AppRoutes() {
         <Route path="leave" element={<LeavePage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="accounts" element={<RoleRoute roles={['ADMIN']}><AccountsPage /></RoleRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Route>

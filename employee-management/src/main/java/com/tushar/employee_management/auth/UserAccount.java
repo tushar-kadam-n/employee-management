@@ -1,6 +1,7 @@
 package com.tushar.employee_management.auth;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 import com.tushar.employee_management.employee.Employee;
 import jakarta.persistence.Column;
@@ -44,8 +45,24 @@ public class UserAccount {
 
     private LocalDateTime lastLoginAt;
 
-    @Column(nullable = false)
-    private long tokenVersion;
+    private Long tokenVersion = 0L;
+
+    @Column(name = "email_verified")
+    private Boolean emailVerified = true;
+
+    @Column(name = "mobile_verified")
+    private Boolean mobileVerified = false;
+
+    @Column(name = "phone_number", length = 40)
+    private String phoneNumber;
+
+    @Column(name = "profile_image_path", length = 500)
+    private String profileImagePath;
+
+    @Column(name="failed_login_attempts")
+    private Integer failedLoginAttempts = 0;
+    @Column(name="locked_until")
+    private LocalDateTime lockedUntil;
 
     public UserAccount() {}
 
@@ -53,6 +70,9 @@ public class UserAccount {
     void setCreatedAt() {
         if (createdAt == null) createdAt = LocalDateTime.now();
         if (role == null) role = UserRole.EMPLOYEE;
+        if (emailVerified == null) emailVerified = true;
+        if (mobileVerified == null) mobileVerified = false;
+        if (tokenVersion == null) tokenVersion = 0L;
     }
 
     public Long getId() { return id; }
@@ -69,6 +89,17 @@ public class UserAccount {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getLastLoginAt() { return lastLoginAt; }
     public void setLastLoginAt(LocalDateTime lastLoginAt) { this.lastLoginAt = lastLoginAt; }
-    public long getTokenVersion() { return tokenVersion; }
-    public void invalidateTokens() { tokenVersion++; }
+    public long getTokenVersion() { return tokenVersion == null ? 0L : tokenVersion; }
+    public void invalidateTokens() { tokenVersion = getTokenVersion() + 1; }
+    public boolean isEmailVerified() { return !Boolean.FALSE.equals(emailVerified); }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+    public boolean isMobileVerified() { return Boolean.TRUE.equals(mobileVerified); }
+    public void setMobileVerified(boolean mobileVerified) { this.mobileVerified = mobileVerified; }
+    public String getPhoneNumber() { return phoneNumber; }
+    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public String getProfileImagePath() { return profileImagePath; }
+    public void setProfileImagePath(String profileImagePath) { this.profileImagePath = profileImagePath; }
+    public boolean isLocked() { return lockedUntil != null && lockedUntil.isAfter(LocalDateTime.now()); }
+    public void recordFailedLogin() { failedLoginAttempts = (failedLoginAttempts == null ? 0 : failedLoginAttempts) + 1; if (failedLoginAttempts >= 5) { lockedUntil = LocalDateTime.now().plus(15, ChronoUnit.MINUTES); failedLoginAttempts = 0; } }
+    public void clearFailedLogins() { failedLoginAttempts = 0; lockedUntil = null; }
 }

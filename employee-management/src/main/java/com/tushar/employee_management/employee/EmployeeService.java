@@ -109,7 +109,10 @@ public class EmployeeService {
         employeeRepository.findByEmailIgnoreCase(employee.getEmail() == null ? "" : employee.getEmail())
                 .filter(existing -> !existing.getId().equals(employee.getId()))
                 .ifPresent(existing -> { throw new BusinessConflictException("An employee with this email already exists"); });
-        employee.setPhoneNumber(trimToNull(request.phoneNumber()));
+        String phone=trimToNull(request.phoneNumber());
+        if(phone!=null){String normalized=phone.replaceAll("\\D","");if(normalized.length()<8||normalized.length()>15)throw new EmployeeValidationException("Phone number must contain 8 to 15 digits");employeeRepository.findAll().stream().filter(existing->!java.util.Objects.equals(existing.getId(),employee.getId())).filter(existing->existing.getPhoneNumber()!=null&&existing.getPhoneNumber().replaceAll("\\D","").equals(normalized)).findFirst().ifPresent(existing->{throw new BusinessConflictException("An employee with this phone number already exists");});}
+        if(employee.getUserAccount()!=null&&!java.util.Objects.equals(employee.getPhoneNumber(),phone)){employee.getUserAccount().setMobileVerified(false);employee.getUserAccount().setPhoneNumber(phone);}
+        employee.setPhoneNumber(phone);
         employee.setDateOfBirth(request.dateOfBirth());
         employee.setGender(trimToNull(request.gender()));
         employee.setDateOfJoining(request.dateOfJoining());
@@ -135,6 +138,7 @@ public class EmployeeService {
         employee.setDesignation(designation == null ? trimToNull(request.designation()) : designation.getName());
         Employee manager = request.reportingManagerId() == null ? null : findEmployee(request.reportingManagerId());
         if (manager != null && employee.getId() != null && manager.getId().equals(employee.getId())) throw new EmployeeValidationException("An employee cannot report to themselves");
+        if(manager!=null&&employee.getId()!=null){java.util.Set<Long> seen=new java.util.HashSet<>();Employee ancestor=manager;while(ancestor!=null&&seen.add(ancestor.getId())){if(ancestor.getId().equals(employee.getId()))throw new EmployeeValidationException("Reporting manager assignment would create a reporting cycle");ancestor=ancestor.getReportingManager();}}
         employee.setReportingManager(manager);
     }
 

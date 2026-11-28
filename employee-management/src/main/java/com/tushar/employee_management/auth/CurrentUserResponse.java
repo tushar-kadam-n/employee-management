@@ -16,4 +16,9 @@ public record CurrentUserResponse(
         String address,
         String department,
         String designation,
-        LocalDate dateOfJoining) {}
+        LocalDate dateOfJoining,
+        String firstName,
+        String lastName,
+        boolean emailVerified,
+        boolean mobileVerified,
+        String profileImageUrl) {}

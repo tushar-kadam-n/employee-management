@@ -14,6 +14,23 @@ export interface CurrentUser {
   department: string | null
   designation: string | null
   dateOfJoining: string | null
+  firstName: string
+  lastName: string
+  emailVerified: boolean
+  mobileVerified: boolean
+  profileImageUrl: string | null
+}
+
+export interface UserAccount {
+  id: number
+  email: string
+  role: UserRole
+  enabled: boolean
+  createdAt: string
+  lastLoginAt: string | null
+  employeeId: number | null
+  emailVerified: boolean
+  mobileVerified: boolean
 }
 
 export interface LoginResponse {

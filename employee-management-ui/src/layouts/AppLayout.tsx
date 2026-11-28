@@ -4,12 +4,13 @@ import { useAuth } from '../contexts/AuthContext'
 import type { UserRole } from '../types/auth'
 
 const primaryNav = [
-  { to: '/', label: 'Dashboard', icon: 'grid', roles: ['ADMIN', 'HR'] },
+  { to: '/', label: 'Dashboard', icon: 'grid', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] },
   { to: '/employees', label: 'Employees', icon: 'users', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/departments', label: 'Departments', icon: 'building', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/designations', label: 'Designations', icon: 'badge', roles: ['ADMIN', 'HR', 'MANAGER'] },
   { to: '/attendance', label: 'Attendance', icon: 'clock', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] },
   { to: '/leave', label: 'Leave management', icon: 'plane', roles: ['ADMIN', 'HR', 'MANAGER', 'EMPLOYEE'] },
+  { to: '/accounts', label: 'User accounts', icon: 'user', roles: ['ADMIN'] },
 ] as const
 
 export function AppLayout() {

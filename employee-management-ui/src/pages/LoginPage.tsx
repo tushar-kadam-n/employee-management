@@ -10,6 +10,7 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const successMessage = (location.state as { message?: string } | null)?.message
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -31,7 +32,9 @@ export function LoginPage() {
       <label>Email<input autoComplete="username" type="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
       <label>Password<input autoComplete="current-password" type="password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
       {error && <p role="alert" className="login-error">{error}</p>}
+      {successMessage && <p role="status" className="success-message">{successMessage}</p>}
       <button className="button button-primary" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
     </form>
+    <div className="login-links"><a href="/forgot-password">Forgot password?</a><a href="/verify-email">Resend verification email</a></div>
   </section></main>
 }

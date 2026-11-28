@@ -42,4 +42,9 @@ public class AccountController {
             @AuthenticationPrincipal Jwt jwt) {
         return accountService.updateStatus(id, request.enabled(), accountService.findCurrent(jwt.getSubject()));
     }
+
+    @PatchMapping("/{id}/employee")
+    public AccountResponse updateEmployeeLink(@PathVariable Long id, @RequestBody AccountEmployeeRequest request) {
+        return accountService.updateEmployeeLink(id, request.employeeId());
+    }
 }

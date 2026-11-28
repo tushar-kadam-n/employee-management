@@ -59,6 +59,7 @@ public class DevelopmentAccountInitializer implements ApplicationRunner {
         account.setPasswordHash(passwordEncoder.encode(DEVELOPMENT_PASSWORD));
         account.setRole(role);
         account.setEnabled(true);
+        account.setEmailVerified(true);
         account = accounts.save(account);
         if (employee != null && employee.getUserAccount() == null) {
             employee.setUserAccount(account);

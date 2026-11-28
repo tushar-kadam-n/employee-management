@@ -26,6 +26,7 @@ public class LeaveRequest {
     @Column(columnDefinition = "TEXT") private String reason;
     @Enumerated(EnumType.STRING) private LeaveStatus status = LeaveStatus.PENDING;
     private LocalDate requestedAt;
+    @Column(length=1000) private String decisionReason;
 
     public Long getId() { return id; }
     public Employee getEmployee() { return employee; }
@@ -42,4 +43,6 @@ public class LeaveRequest {
     public void setStatus(LeaveStatus status) { this.status = status; }
     public LocalDate getRequestedAt() { return requestedAt; }
     public void setRequestedAt(LocalDate requestedAt) { this.requestedAt = requestedAt; }
+    public String getDecisionReason(){return decisionReason;}
+    public void setDecisionReason(String decisionReason){this.decisionReason=decisionReason;}
 }

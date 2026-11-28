@@ -8,13 +8,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 public record EmployeeRequestDTO(
         @NotBlank(message = "Employee name cannot be blank") @Size(max = 160) String name,
         String firstName,
         String lastName,
         @Email(message = "Email address is invalid") @Size(max = 254) String email,
-        @Size(max = 40) String phoneNumber,
+        @Pattern(regexp = "^$|^\\+?[0-9() .-]{8,40}$", message = "Phone number is invalid") @Size(max = 40) String phoneNumber,
         @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
         String gender,
         @PastOrPresent(message = "Date of joining cannot be in the future") LocalDate dateOfJoining,
