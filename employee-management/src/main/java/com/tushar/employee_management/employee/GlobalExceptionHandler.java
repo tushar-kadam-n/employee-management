@@ -33,7 +33,11 @@ public class GlobalExceptionHandler {
         @ExceptionHandler({BusinessConflictException.class, DataIntegrityViolationException.class})
         @ResponseStatus(HttpStatus.CONFLICT)
         public Map<String, String> handleConflict(RuntimeException ex) {
-                return Map.of("message", ex instanceof BusinessConflictException ? ex.getMessage() : "The operation conflicts with existing records");
+                String message = ex instanceof BusinessConflictException ? ex.getMessage() : "The operation conflicts with existing records";
+                if (message != null && message.toLowerCase(java.util.Locale.ROOT).contains("email")) {
+                        return Map.of("message", message, "field", "email");
+                }
+                return Map.of("message", message == null ? "The operation conflicts with existing records" : message);
         }
 
         @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -41,13 +45,12 @@ public class GlobalExceptionHandler {
         public Map<String, String> handleValidationErrors(
                         MethodArgumentNotValidException ex) {
 
-                String errorMessage = Optional.ofNullable(
-                                ex.getBindingResult().getFieldError())
-                                .map(fieldError -> fieldError.getDefaultMessage())
+                var fieldError = ex.getBindingResult().getFieldError();
+                String errorMessage = Optional.ofNullable(fieldError)
+                                .map(error -> error.getDefaultMessage())
                                 .orElse("Validation failed");
 
-                return Map.of(
-                                "message",
-                                errorMessage);
+                return Map.of("message", errorMessage,
+                                "field", Optional.ofNullable(fieldError).map(error -> error.getField()).orElse(""));
         }
 }

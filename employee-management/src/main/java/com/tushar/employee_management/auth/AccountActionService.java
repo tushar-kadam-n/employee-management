@@ -24,23 +24,26 @@ public class AccountActionService {
     private final UserAccountRepository accounts;
     private final AccountActionTokenRepository tokens;
     private final UserSessionRepository sessions;
+    private final SecurityAuditService audit;
     private final PasswordEncoder passwordEncoder;
     private final EmailDelivery email;
     private final String frontendUrl;
     private final long verificationTtl;
     private final long resetTtl;
+    private final long setupTtl;
     private final long resendCooldownSeconds;
     private final SecureRandom random = new SecureRandom();
 
     public AccountActionService(UserAccountRepository accounts, AccountActionTokenRepository tokens,
-            UserSessionRepository sessions, PasswordEncoder passwordEncoder, EmailDelivery email,
+            UserSessionRepository sessions, SecurityAuditService audit, PasswordEncoder passwordEncoder, EmailDelivery email,
             @Value("${app.frontend.base-url:http://localhost:5173}") String frontendUrl,
             @Value("${app.security.email-verification.ttl-seconds:86400}") long verificationTtl,
             @Value("${app.security.password-reset.ttl-seconds:1800}") long resetTtl,
+            @Value("${app.security.account-setup.ttl-seconds:604800}") long setupTtl,
             @Value("${app.security.email-action.cooldown-seconds:60}") long resendCooldownSeconds) {
-        this.accounts = accounts; this.tokens = tokens; this.sessions = sessions; this.passwordEncoder = passwordEncoder;
+        this.accounts = accounts; this.tokens = tokens; this.sessions = sessions; this.audit = audit; this.passwordEncoder = passwordEncoder;
         this.email = email; this.frontendUrl = frontendUrl; this.verificationTtl = verificationTtl; this.resetTtl = resetTtl;
-        this.resendCooldownSeconds=resendCooldownSeconds;
+        this.setupTtl=setupTtl; this.resendCooldownSeconds=resendCooldownSeconds;
     }
 
     @Transactional
@@ -55,7 +58,30 @@ public class AccountActionService {
     @Transactional
     public void requestVerification(String rawEmail) {
         UserAccount account = accounts.findByEmailIgnoreCase(rawEmail.trim().toLowerCase(Locale.ROOT)).orElse(null);
-        if (account != null && account.isEnabled() && !account.isEmailVerified()) sendVerification(account);
+        if (account != null && account.isEnabled() && account.isSetupRequired()) sendAccountSetup(account);
+        else if (account != null && account.isEnabled() && !account.isEmailVerified()) sendVerification(account);
+    }
+
+    @Transactional
+    public void sendAccountSetup(UserAccount account) {
+        if (!account.isSetupRequired() || isCoolingDown(account, AccountTokenType.ACCOUNT_SETUP)) return;
+        String token = issue(account, AccountTokenType.ACCOUNT_SETUP, setupTtl);
+        String link = UriComponentsBuilder.fromUriString(frontendUrl).path("/setup-account").queryParam("token", token).build().toUriString();
+        sendSafely(account.getEmail(), "Set up your EMS account", "Set your password and activate your account using this link. It expires in " + Math.max(1, setupTtl / 86400) + " day(s):\n" + link);
+    }
+
+    @Transactional
+    public void setupAccount(String rawToken, String newPassword) {
+        validatePassword(newPassword);
+        AccountActionToken token = findValid(rawToken, AccountTokenType.ACCOUNT_SETUP);
+        UserAccount account = token.getAccount();
+        if (!account.isSetupRequired()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This account setup link has already been used.");
+        token.consume(Instant.now());
+        account.setPasswordHash(passwordEncoder.encode(newPassword));
+        account.setEmailVerified(true);
+        account.setSetupRequired(false);
+        tokens.findByAccount_IdAndTypeAndConsumedAtIsNull(account.getId(), AccountTokenType.ACCOUNT_SETUP).forEach(other -> other.consume(Instant.now()));
+        audit.record("ACCOUNT_ACTIVATED", account.getEmail(), "account:" + account.getId());
     }
 
     @Transactional
@@ -63,12 +89,14 @@ public class AccountActionService {
         AccountActionToken token = findValid(rawToken, AccountTokenType.EMAIL_VERIFICATION);
         token.consume(Instant.now());
         token.getAccount().setEmailVerified(true);
+        audit.record("EMAIL_VERIFIED", token.getAccount().getEmail(), "account:" + token.getAccount().getId());
     }
 
     @Transactional
     public void requestPasswordReset(String rawEmail) {
         UserAccount account = accounts.findByEmailIgnoreCase(rawEmail.trim().toLowerCase(Locale.ROOT)).orElse(null);
         if (account == null || !account.isEnabled()) return;
+        if (account.isSetupRequired()) { sendAccountSetup(account); return; }
         if (isCoolingDown(account, AccountTokenType.PASSWORD_RESET)) return;
         String token = issue(account, AccountTokenType.PASSWORD_RESET, resetTtl);
         String link = UriComponentsBuilder.fromUriString(frontendUrl).path("/reset-password").queryParam("token", token).build().toUriString();
@@ -85,6 +113,7 @@ public class AccountActionService {
         sessions.findByAccount_IdAndRevokedAtIsNull(account.getId()).forEach(session -> session.revoke(Instant.now()));
         tokens.findByAccount_IdAndTypeAndConsumedAtIsNull(account.getId(), AccountTokenType.PASSWORD_RESET)
                 .forEach(other -> other.consume(Instant.now()));
+        audit.record("PASSWORD_RESET", account.getEmail(), "account:" + account.getId());
     }
 
     private String issue(UserAccount account, AccountTokenType type, long ttl) {

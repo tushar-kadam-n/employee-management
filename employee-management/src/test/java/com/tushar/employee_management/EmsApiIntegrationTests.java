@@ -3,6 +3,8 @@ package com.tushar.employee_management;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -37,6 +39,7 @@ import com.tushar.employee_management.auth.MobileOtpRepository;
 import com.tushar.employee_management.notification.EmailDelivery;
 import com.tushar.employee_management.notification.SmsDelivery;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -44,6 +47,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.clearInvocations;
 import com.tushar.employee_management.employee.Employee;
+import com.tushar.employee_management.employee.EmploymentStatus;
 import com.tushar.employee_management.employee.EmployeeRepository;
 import com.tushar.employee_management.dto.EmployeeResponseDTO;
 import com.tushar.employee_management.dto.DepartmentResponse;
@@ -52,6 +56,10 @@ import com.tushar.employee_management.dto.AttendanceResponse;
 import com.tushar.employee_management.dto.LeaveRequestResponse;
 import com.tushar.employee_management.dto.LeaveTypeResponse;
 import com.tushar.employee_management.dto.LeaveBalanceResponse;
+import com.tushar.employee_management.leave.LeaveBalance;
+import com.tushar.employee_management.leave.LeaveBalanceRepository;
+import com.tushar.employee_management.leave.LeaveType;
+import com.tushar.employee_management.leave.LeaveTypeRepository;
 
 @SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
@@ -60,6 +68,8 @@ class EmsApiIntegrationTests {
     @Autowired TestRestTemplate http;
     @Autowired UserAccountRepository userAccounts;
     @Autowired EmployeeRepository employees;
+    @Autowired LeaveBalanceRepository leaveBalances;
+    @Autowired LeaveTypeRepository leaveTypes;
     @Autowired AccountActionTokenRepository actionTokens;
     @Autowired MobileOtpRepository mobileOtps;
     @Autowired PasswordEncoder passwordEncoder;
@@ -153,6 +163,108 @@ class EmsApiIntegrationTests {
         assertEquals(HttpStatus.UNAUTHORIZED, http.getForEntity("/employees", Map.class).getStatusCode());
     }
 
+    @Test void seededEmployeeIdentitiesAreAuthenticatedAndScopedByTheirLinkedAccount() {
+        http.getRestTemplate().getInterceptors().clear();
+        Employee aarav = testEmployee("Aarav Mehta", "aarav.mehta@northstar.example.test");
+        Employee ishita = testEmployee("Ishita Rao", "ishita.rao@northstar.example.test");
+        ishita.setReportingManager(aarav);
+        employees.save(ishita);
+        Employee peer = testEmployee("Kabir Nair", "kabir.nair@northstar.example.test");
+
+        UserAccount aaravAccount = employeeLoginAccount(aarav, UserRole.MANAGER, "Aarav!TestPass2026");
+        UserAccount ishitaAccount = employeeLoginAccount(ishita, UserRole.EMPLOYEE, "Ishita!TestPass2026");
+        UserAccount peerAccount = employeeLoginAccount(peer, UserRole.EMPLOYEE, "Kabir!TestPass2026");
+
+        ResponseEntity<LoginResponse> aaravLogin = http.postForEntity("/auth/login", Map.of(
+                "email", aarav.getEmail(), "password", "Aarav!TestPass2026"), LoginResponse.class);
+        ResponseEntity<LoginResponse> ishitaLogin = http.postForEntity("/auth/login", Map.of(
+                "email", ishita.getEmail(), "password", "Ishita!TestPass2026"), LoginResponse.class);
+        ResponseEntity<LoginResponse> peerLogin = http.postForEntity("/auth/login", Map.of(
+                "email", peer.getEmail(), "password", "Kabir!TestPass2026"), LoginResponse.class);
+        assertEquals(HttpStatus.OK, aaravLogin.getStatusCode());
+        assertEquals(HttpStatus.OK, ishitaLogin.getStatusCode());
+        assertEquals(HttpStatus.OK, peerLogin.getStatusCode());
+
+        LoginResponse aaravSession = aaravLogin.getBody();
+        LoginResponse ishitaSession = ishitaLogin.getBody();
+        LoginResponse peerSession = peerLogin.getBody();
+        assertNotNull(aaravSession); assertNotNull(ishitaSession); assertNotNull(peerSession);
+        assertEquals(aarav.getId(), aaravSession.user().employeeId());
+        assertEquals("Aarav Mehta", aaravSession.user().fullName());
+        assertEquals(UserRole.MANAGER, aaravSession.user().role());
+        assertEquals(ishita.getId(), ishitaSession.user().employeeId());
+        assertEquals("Ishita Rao", ishitaSession.user().fullName());
+        assertEquals(UserRole.EMPLOYEE, ishitaSession.user().role());
+
+        assertEquals("Aarav Mehta", authorizedGet("/dashboard/personal", aaravSession.accessToken(),
+                com.tushar.employee_management.dto.PersonalDashboardResponse.class).getBody().employeeName());
+        assertEquals("Ishita Rao", authorizedGet("/dashboard/personal", ishitaSession.accessToken(),
+                com.tushar.employee_management.dto.PersonalDashboardResponse.class).getBody().employeeName());
+
+        assertEquals(HttpStatus.OK, authorizedGet("/employees/{id}", aaravSession.accessToken(),
+                EmployeeResponseDTO.class, ishita.getId()).getStatusCode()); // Ishita is Aarav's direct report.
+        assertEquals(1, authorizedGet("/employees", ishitaSession.accessToken(), List.class).getBody().size());
+        assertEquals(HttpStatus.FORBIDDEN, authorizedGet("/employees/{id}", ishitaSession.accessToken(),
+                Map.class, aarav.getId()).getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, authorizedGet("/employees/{id}", aaravSession.accessToken(),
+                Map.class, peer.getId()).getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, authorizedGet("/attendance/monthly?employeeId={id}&year=2026&month=11",
+                ishitaSession.accessToken(), Map.class, aarav.getId()).getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, authorizedGet("/leave/balances?employeeId={id}&year=2026",
+                peerSession.accessToken(), Map.class, ishita.getId()).getStatusCode());
+        assertEquals(3, authorizedGet("/leave/balances?employeeId={id}&year=2026",
+                ishitaSession.accessToken(), List.class, ishita.getId()).getBody().size());
+
+        assertEquals(HttpStatus.FORBIDDEN, authorizedPost("/departments", aaravSession.accessToken(),
+                Map.of("name", "Manager Forbidden"), Map.class).getStatusCode());
+        UserAccount hr = new UserAccount();
+        hr.setEmail("scope-test-hr@example.test"); hr.setDisplayName("Scope Test HR");
+        hr.setPasswordHash(passwordEncoder.encode("Scope!HrPass2026")); hr.setRole(UserRole.HR);
+        hr.setEnabled(true); hr.setEmailVerified(true); userAccounts.save(hr);
+        ResponseEntity<LoginResponse> hrLogin = http.postForEntity("/auth/login", Map.of(
+                "email", hr.getEmail(), "password", "Scope!HrPass2026"), LoginResponse.class);
+        assertEquals(HttpStatus.OK, hrLogin.getStatusCode());
+        ResponseEntity<Map> hrDepartment = authorizedPost("/departments", hrLogin.getBody().accessToken(),
+                Map.of("name", "HR Scope Test"), Map.class);
+        assertEquals(HttpStatus.CREATED, hrDepartment.getStatusCode());
+        Long hrDepartmentId = ((Number) hrDepartment.getBody().get("id")).longValue();
+        assertEquals(HttpStatus.NO_CONTENT, authorizedDelete("/departments/{id}", adminToken, hrDepartmentId).getStatusCode());
+        assertEquals(HttpStatus.OK, authorizedGet("/employees", adminToken, List.class).getStatusCode());
+    }
+
+    private Employee testEmployee(String name, String email) {
+        Employee employee = new Employee();
+        employee.setName(name); employee.setDepartment("Engineering"); employee.setEmail(email);
+        employee.setEmploymentStatus(EmploymentStatus.INACTIVE);
+        return employees.save(employee);
+    }
+
+    private UserAccount employeeLoginAccount(Employee employee, UserRole role, String password) {
+        UserAccount account = new UserAccount();
+        account.setEmail(employee.getEmail()); account.setDisplayName(employee.getName());
+        account.setPasswordHash(passwordEncoder.encode(password)); account.setRole(role);
+        account.setEnabled(true); account.setEmailVerified(true); account.setSetupRequired(false);
+        account = userAccounts.save(account);
+        employee.setUserAccount(account);
+        employees.save(employee);
+        return account;
+    }
+
+    private <T> ResponseEntity<T> authorizedGet(String path, String token, Class<T> responseType, Object... uriVariables) {
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(token);
+        return http.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), responseType, uriVariables);
+    }
+
+    private <T> ResponseEntity<T> authorizedPost(String path, String token, Object body, Class<T> responseType) {
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(token); headers.setContentType(MediaType.APPLICATION_JSON);
+        return http.exchange(path, HttpMethod.POST, new HttpEntity<>(body, headers), responseType);
+    }
+
+    private ResponseEntity<Void> authorizedDelete(String path, String token, Object... uriVariables) {
+        HttpHeaders headers = new HttpHeaders(); headers.setBearerAuth(token);
+        return http.exchange(path, HttpMethod.DELETE, new HttpEntity<>(headers), Void.class, uriVariables);
+    }
+
     @Test void refreshCookieIsHttpOnlyRotatesAndLogoutRevokesTheSession() {
         assertTrue(refreshCookie.contains("ems_refresh="));
         assertEquals(HttpStatus.UNAUTHORIZED,http.postForEntity("/auth/refresh",HttpEntity.EMPTY,Map.class).getStatusCode()); // Cookie-less refresh is rejected.
@@ -166,9 +278,59 @@ class EmsApiIntegrationTests {
         assertEquals(HttpStatus.UNAUTHORIZED,reused.getStatusCode());
     }
 
+    @Test void employeeAccountUsesOneTimeSetupLinkInsteadOfAnAdminSuppliedPassword() {
+        String email = "invited-employee@example.test";
+        clearInvocations(emailDelivery);
+        ResponseEntity<Map> created = http.postForEntity("/accounts", Map.of("email", email, "displayName", "Invited Employee", "role", "EMPLOYEE"), Map.class);
+        assertEquals(HttpStatus.OK, created.getStatusCode());
+        UserAccount invited = userAccounts.findByEmailIgnoreCase(email).orElseThrow();
+        assertTrue(invited.isSetupRequired());
+        assertEquals(HttpStatus.UNAUTHORIZED, http.postForEntity("/auth/login", Map.of("email", email, "password", "Untrusted!Pass2026"), Map.class).getStatusCode());
+        ArgumentCaptor<String> emailBody = ArgumentCaptor.forClass(String.class);
+        verify(emailDelivery).send(eq(email), anyString(), emailBody.capture());
+        Matcher setupToken = Pattern.compile("token=([A-Za-z0-9_-]+)").matcher(emailBody.getValue());
+        assertTrue(setupToken.find());
+        String password = "Invitee!Password2026";
+        assertEquals(HttpStatus.OK, http.postForEntity("/auth/setup-account", Map.of("token", setupToken.group(1), "newPassword", password), Map.class).getStatusCode());
+        assertTrue(userAccounts.findByEmailIgnoreCase(email).orElseThrow().isEmailVerified());
+        assertTrue(!userAccounts.findByEmailIgnoreCase(email).orElseThrow().isSetupRequired());
+        assertNotNull(http.postForObject("/auth/login", Map.of("email", email, "password", password), LoginResponse.class));
+        assertEquals(HttpStatus.BAD_REQUEST, http.postForEntity("/auth/setup-account", Map.of("token", setupToken.group(1), "newPassword", password), Map.class).getStatusCode());
+    }
+
+    @Test void employeeAccountProvisioningRequiresTheSelectedEmployeesRegisteredEmail() {
+        Employee employee = new Employee();
+        employee.setName("Provisioning Example"); employee.setDepartment("Engineering");
+        employee.setFirstName("Provisioning"); employee.setLastName("Example");
+        employee.setEmail("provisioning.example@northstar.example.test");
+        employee.setEmploymentStatus(EmploymentStatus.INACTIVE);
+        employee = employees.save(employee);
+        Map<String, Object> body = Map.of("email", "  PROVISIONING.EXAMPLE@NORTHSTAR.EXAMPLE.TEST  ",
+                "displayName", "Provisioning Example", "role", "EMPLOYEE", "employeeId", employee.getId());
+        ResponseEntity<Map> created = http.postForEntity("/accounts", body, Map.class);
+        assertEquals(HttpStatus.OK, created.getStatusCode());
+        UserAccount linked = userAccounts.findByEmailIgnoreCase("provisioning.example@northstar.example.test").orElseThrow();
+        assertEquals(employee.getId(), employees.findByUserAccount_Id(linked.getId()).orElseThrow().getId());
+        assertEquals(HttpStatus.CONFLICT, http.postForEntity("/accounts", body, Map.class).getStatusCode());
+
+        Map<String, Object> mismatch = Map.of("email", "someone.else@example.test", "displayName", "Mismatch",
+                "role", "EMPLOYEE", "employeeId", employee.getId());
+        assertEquals(HttpStatus.BAD_REQUEST, http.postForEntity("/accounts", mismatch, Map.class).getStatusCode());
+
+        LeaveType type = leaveTypes.findAll().get(0);
+        LeaveBalance balance = new LeaveBalance();
+        balance.setEmployee(employee); balance.setLeaveType(type); balance.setLeaveYear(2025);
+        balance.setEntitled(type.getAnnualAllowance()); balance.setUsed(0);
+        leaveBalances.saveAndFlush(balance);
+        LeaveBalance duplicate = new LeaveBalance();
+        duplicate.setEmployee(employee); duplicate.setLeaveType(type); duplicate.setLeaveYear(2025);
+        duplicate.setEntitled(type.getAnnualAllowance()); duplicate.setUsed(0);
+        assertThrows(DataIntegrityViolationException.class, () -> leaveBalances.saveAndFlush(duplicate));
+    }
+
     @Test void emailVerificationPasswordResetAndMobileOtpAreSingleUseAndRevokeSessions() {
         String email="verify-flow@example.test", oldPassword="Temporary!Pass2026", newPassword="Updated!Pass2026";
-        UserAccount account=new UserAccount();account.setEmail(email);account.setDisplayName("Verification Example");account.setPasswordHash(passwordEncoder.encode(oldPassword));account.setRole(UserRole.EMPLOYEE);account.setEnabled(true);account.setEmailVerified(false);userAccounts.save(account);
+        UserAccount account=new UserAccount();account.setEmail(email);account.setDisplayName("Verification Example");account.setPasswordHash(passwordEncoder.encode(oldPassword));account.setRole(UserRole.EMPLOYEE);account.setEnabled(true);account.setEmailVerified(false);account.setPhoneNumber("+919111111111");account.setMobileVerified(true);userAccounts.save(account);
         assertEquals(HttpStatus.FORBIDDEN,http.postForEntity("/auth/login",Map.of("email",email,"password",oldPassword),Map.class).getStatusCode());
         http.postForEntity("/auth/verification/request",Map.of("email",email),Map.class);
         ArgumentCaptor<String> messages=ArgumentCaptor.forClass(String.class);
@@ -194,12 +356,18 @@ class EmsApiIntegrationTests {
 
         String phone="+919876543210";
         assertEquals(HttpStatus.OK,http.postForEntity("/profile/mobile-verification/request",Map.of("phoneNumber",phone),Map.class).getStatusCode());
+        UserAccount pendingPhone = userAccounts.findByEmailIgnoreCase(email).orElseThrow();
+        assertEquals("+919111111111", pendingPhone.getPhoneNumber());
+        assertTrue(pendingPhone.isMobileVerified());
         assertEquals(HttpStatus.TOO_MANY_REQUESTS,http.postForEntity("/profile/mobile-verification/request",Map.of("phoneNumber",phone),Map.class).getStatusCode());
         ArgumentCaptor<String> smsMessage=ArgumentCaptor.forClass(String.class);
         verify(smsDelivery).send(eq(phone),smsMessage.capture());
         Matcher codeMatcher=Pattern.compile("code is (\\d{6})").matcher(smsMessage.getValue());assertTrue(codeMatcher.find());String otp=codeMatcher.group(1);
         assertEquals(HttpStatus.BAD_REQUEST,http.postForEntity("/profile/mobile-verification/confirm",Map.of("code",otp.equals("000000")?"999999":"000000"),Map.class).getStatusCode());
         assertEquals(HttpStatus.OK,http.postForEntity("/profile/mobile-verification/confirm",Map.of("code",otp),Map.class).getStatusCode());
+        UserAccount verifiedPhone = userAccounts.findByEmailIgnoreCase(email).orElseThrow();
+        assertEquals(phone, verifiedPhone.getPhoneNumber());
+        assertTrue(verifiedPhone.isMobileVerified());
         assertEquals(HttpStatus.BAD_REQUEST,http.postForEntity("/profile/mobile-verification/confirm",Map.of("code",otp),Map.class).getStatusCode());
     }
 

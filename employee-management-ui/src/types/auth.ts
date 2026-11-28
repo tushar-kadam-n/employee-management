@@ -19,6 +19,9 @@ export interface CurrentUser {
   emailVerified: boolean
   mobileVerified: boolean
   profileImageUrl: string | null
+  dateOfBirth: string | null
+  gender: string | null
+  reportingManagerName: string | null
 }
 
 export interface UserAccount {

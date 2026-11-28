@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { EmailField } from './EmailField'
+import { emailValidationError } from '../utils/email'
 import type { Employee, EmployeeInput } from '../types/employee'
 import type { Department, Designation } from '../types/modules'
 
@@ -14,13 +16,17 @@ export function EmployeeForm({ initialEmployee, employees, departments, designat
     reportingManagerId: initialEmployee?.reportingManagerId ?? null, address: initialEmployee?.address ?? '',
   })
   const [error, setError] = useState('')
-  const change = <K extends keyof EmployeeInput>(key: K, value: EmployeeInput[K]) => setValues(current => ({...current,[key]:value}))
+  const [submitted, setSubmitted] = useState(false)
+  const change = <K extends keyof EmployeeInput>(key: K, value: EmployeeInput[K]) => { setError(''); setValues(current => ({...current,[key]:value})) }
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setSubmitted(true)
     const firstName=values.firstName?.trim() ?? '', lastName=values.lastName?.trim() ?? ''
     const name=[firstName,lastName].filter(Boolean).join(' ')
     if (!firstName) { setError('First name is required.'); return }
     if (!values.department?.trim()) { setError('Department is required.'); return }
+    const emailError = emailValidationError(values.email ?? '', false)
+    if (emailError) { setError(emailError); return }
     setError('')
     onSubmit({...values,name,firstName,lastName,email:values.email?.trim().toLowerCase()})
   }
@@ -31,12 +37,12 @@ export function EmployeeForm({ initialEmployee, employees, departments, designat
   }
   const departmentDesignations=designations.filter(item=>!item.departmentId || item.departmentId===values.departmentId)
 
-  return <form className="employee-form full-form" onSubmit={submit}>
+  return <form className="employee-form full-form" noValidate onSubmit={submit}>
     <p className="form-intro">{initialEmployee ? 'Update this employee’s information.' : 'Create an employee record.'} Fields marked * are required.</p>
     <div className="form-grid">
       <label>First name *<input required value={values.firstName} onChange={e=>change('firstName',e.target.value)} autoFocus /></label>
       <label>Last name<input value={values.lastName} onChange={e=>change('lastName',e.target.value)} /></label>
-      <label>Email<input type="email" value={values.email ?? ''} onChange={e=>change('email',e.target.value)} /></label>
+      <EmailField value={values.email ?? ''} submitted={submitted} onChange={value=>change('email',value)} />
       <label>Phone<input type="tel" value={values.phoneNumber ?? ''} onChange={e=>change('phoneNumber',e.target.value)} /></label>
       <label>Date of birth<input type="date" value={values.dateOfBirth ?? ''} onChange={e=>change('dateOfBirth',e.target.value)} /></label>
       <label>Gender<select value={values.gender ?? ''} onChange={e=>change('gender',e.target.value)}><option value="">Select gender</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>

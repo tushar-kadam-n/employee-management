@@ -12,6 +12,7 @@ import com.tushar.employee_management.employee.Employee;
 import com.tushar.employee_management.employee.BusinessConflictException;
 import com.tushar.employee_management.employee.EmployeeNotFoundException;
 import com.tushar.employee_management.employee.EmployeeRepository;
+import com.tushar.employee_management.employee.EmployeeValidationException;
 
 @Service
 public class AccountService {
@@ -20,13 +21,15 @@ public class AccountService {
     private final PasswordEncoder passwordEncoder;
     private final AccountActionService accountActions;
     private final UserSessionRepository sessions;
+    private final SecurityAuditService audit;
 
-    public AccountService(UserAccountRepository accounts, EmployeeRepository employees, PasswordEncoder passwordEncoder, AccountActionService accountActions, UserSessionRepository sessions) {
+    public AccountService(UserAccountRepository accounts, EmployeeRepository employees, PasswordEncoder passwordEncoder, AccountActionService accountActions, UserSessionRepository sessions, SecurityAuditService audit) {
         this.accounts = accounts;
         this.employees = employees;
         this.passwordEncoder = passwordEncoder;
         this.accountActions = accountActions;
         this.sessions = sessions;
+        this.audit = audit;
     }
 
     @Transactional(readOnly = true)
@@ -36,26 +39,30 @@ public class AccountService {
 
     @Transactional
     public AccountResponse create(AccountCreateRequest request) {
-        validatePassword(request.password());
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         if (accounts.existsByEmailIgnoreCase(email)) throw new BusinessConflictException("An account with this email already exists.");
         Employee employee = request.employeeId() == null ? null : employees.findById(request.employeeId())
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
-        if (employee != null && employee.getUserAccount() != null) throw new BusinessConflictException("This employee already has a linked account.");
+        if (employee != null) {
+            validateEmployeeEmail(employee, email);
+            if (employee.getUserAccount() != null) throw new BusinessConflictException("This employee already has a linked account.");
+        }
 
         UserAccount account = new UserAccount();
         account.setEmail(email);
         account.setDisplayName(request.displayName() == null || request.displayName().isBlank() ? email.substring(0, email.indexOf('@')) : request.displayName().trim());
-        account.setPasswordHash(passwordEncoder.encode(request.password()));
+        account.setPasswordHash(passwordEncoder.encode(java.util.UUID.randomUUID().toString() + java.util.UUID.randomUUID()));
         account.setRole(request.role());
         account.setEnabled(true);
         account.setEmailVerified(false);
+        account.setSetupRequired(true);
         account = accounts.save(account);
         if (employee != null) {
             employee.setUserAccount(account);
             employees.save(employee);
         }
-        accountActions.sendVerification(account);
+        accountActions.sendAccountSetup(account);
+        audit.record("ACCOUNT_CREATED", "admin", "account:" + account.getId());
         return toResponse(account);
     }
 
@@ -66,6 +73,7 @@ public class AccountService {
         if (account.getRole() != role) {
             account.setRole(role);
             invalidateSessions(account);
+            audit.record("ROLE_CHANGED", currentUser.getEmail(), "account:" + account.getId() + ":" + role.name());
         }
         return toResponse(account);
     }
@@ -77,6 +85,7 @@ public class AccountService {
         if (account.isEnabled() != enabled) {
             account.setEnabled(enabled);
             invalidateSessions(account);
+            audit.record(enabled ? "ACCOUNT_ENABLED" : "ACCOUNT_DISABLED", currentUser.getEmail(), "account:" + account.getId());
         }
         return toResponse(account);
     }
@@ -87,6 +96,7 @@ public class AccountService {
         Employee newEmployee = employeeId == null ? null : employees.findById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
         Employee currentEmployee = employees.findByUserAccount_Id(id).orElse(null);
+        if (newEmployee != null) validateEmployeeEmail(newEmployee, account.getEmail().trim().toLowerCase(Locale.ROOT));
         if (currentEmployee != null && currentEmployee != newEmployee) currentEmployee.setUserAccount(null);
         if (newEmployee != null) {
             if (newEmployee.getUserAccount() != null && !newEmployee.getUserAccount().getId().equals(id))
@@ -95,6 +105,16 @@ public class AccountService {
         }
         account.invalidateTokens();
         return toResponse(account);
+    }
+
+    private void validateEmployeeEmail(Employee employee, String accountEmail) {
+        String registeredEmail = employee.getEmail();
+        if (registeredEmail == null || registeredEmail.isBlank()) {
+            throw new EmployeeValidationException("The selected employee does not have a registered email address.");
+        }
+        if (!registeredEmail.trim().equalsIgnoreCase(accountEmail)) {
+            throw new EmployeeValidationException("Account email must match the selected employee's registered email address.");
+        }
     }
 
     private void invalidateSessions(UserAccount account) {
@@ -114,8 +134,4 @@ public class AccountService {
                 account.getCreatedAt(), account.getLastLoginAt(), employeeId, account.isEmailVerified(), account.isMobileVerified());
     }
 
-    private void validatePassword(String password) {
-        if(password.length()<12||password.length()>72||!password.matches(".*[a-z].*")||!password.matches(".*[A-Z].*")||!password.matches(".*\\d.*")||!password.matches(".*[^A-Za-z0-9].*"))
-            throw new com.tushar.employee_management.employee.EmployeeValidationException("Use 12-72 characters with lowercase, uppercase, a number, and a symbol.");
-    }
 }

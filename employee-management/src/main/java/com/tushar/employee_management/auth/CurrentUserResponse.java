@@ -21,4 +21,7 @@ public record CurrentUserResponse(
         String lastName,
         boolean emailVerified,
         boolean mobileVerified,
-        String profileImageUrl) {}
+        String profileImageUrl,
+        LocalDate dateOfBirth,
+        String gender,
+        String reportingManagerName) {}

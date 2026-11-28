@@ -51,4 +51,17 @@ class EmployeeServiceTests {
         when(attendance.existsByEmployee_Id(4L)).thenReturn(true);
         assertThrows(BusinessConflictException.class,()->service.deleteEmployee(4L));
     }
+
+    @Test void rejectsReportingManagerAssignmentThatWouldCreateACycle() {
+        Employee employee = new Employee(); employee.setId(1L);
+        Employee proposedManager = new Employee(); proposedManager.setId(2L); proposedManager.setReportingManager(employee);
+        when(employees.findById(1L)).thenReturn(Optional.of(employee));
+        when(employees.findById(2L)).thenReturn(Optional.of(proposedManager));
+        when(employees.findByEmailIgnoreCase("")).thenReturn(Optional.empty());
+        Department department = new Department(); department.setId(1L); department.setName("Engineering");
+        when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department));
+        EmployeeRequestDTO request = new EmployeeRequestDTO("Cycle Example", null, null, null, null, null, null, null,
+                "Engineering", null, null, null, null, null, 2L, null);
+        assertThrows(EmployeeValidationException.class, () -> service.updateEmployee(1L, request));
+    }
 }

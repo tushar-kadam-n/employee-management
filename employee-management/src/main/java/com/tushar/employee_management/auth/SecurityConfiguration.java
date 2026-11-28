@@ -104,7 +104,7 @@ public class SecurityConfiguration {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/auth/login", "/auth/refresh", "/auth/forgot-password", "/auth/reset-password", "/auth/verification/request", "/auth/verify-email", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
+                .requestMatchers("/auth/login", "/auth/refresh", "/auth/forgot-password", "/auth/reset-password", "/auth/verification/request", "/auth/verify-email", "/auth/setup-account", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/error").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
             .exceptionHandling(errors -> errors

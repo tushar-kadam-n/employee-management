@@ -10,7 +10,7 @@ import { LeavePage } from '../pages/LeavePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { SettingsPage } from '../pages/SettingsPage'
-import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from '../pages/AuthActionPages'
+import { ForgotPasswordPage, ResetPasswordPage, SetupAccountPage, VerifyEmailPage } from '../pages/AuthActionPages'
 import { AccountsPage } from '../pages/AccountsPage'
 import { useAuth } from '../contexts/AuthContext'
 import type { UserRole } from '../types/auth'
@@ -40,6 +40,7 @@ export function AppRoutes() {
     <Route path="/login" element={<LoginRoute />} />
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/setup-account" element={<SetupAccountPage />} />
     <Route path="/verify-email" element={<VerifyEmailPage />} />
     <Route element={<RequireAuth />}>
       <Route element={<AppLayout />}>

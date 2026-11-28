@@ -1,6 +1,7 @@
 package com.tushar.employee_management.leave;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import com.tushar.employee_management.employee.Employee;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -27,6 +28,11 @@ public class LeaveRequest {
     @Enumerated(EnumType.STRING) private LeaveStatus status = LeaveStatus.PENDING;
     private LocalDate requestedAt;
     @Column(length=1000) private String decisionReason;
+    @Column(length=190) private String submittedBy;
+    private LocalDateTime submittedAt;
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="approver_employee_id") private Employee approver;
+    @Column(length=190) private String decidedBy;
+    private LocalDateTime decidedAt;
 
     public Long getId() { return id; }
     public Employee getEmployee() { return employee; }
@@ -45,4 +51,14 @@ public class LeaveRequest {
     public void setRequestedAt(LocalDate requestedAt) { this.requestedAt = requestedAt; }
     public String getDecisionReason(){return decisionReason;}
     public void setDecisionReason(String decisionReason){this.decisionReason=decisionReason;}
+    public String getSubmittedBy(){return submittedBy;}
+    public void setSubmittedBy(String submittedBy){this.submittedBy=submittedBy;}
+    public LocalDateTime getSubmittedAt(){return submittedAt;}
+    public void setSubmittedAt(LocalDateTime submittedAt){this.submittedAt=submittedAt;}
+    public Employee getApprover(){return approver;}
+    public void setApprover(Employee approver){this.approver=approver;}
+    public String getDecidedBy(){return decidedBy;}
+    public void setDecidedBy(String decidedBy){this.decidedBy=decidedBy;}
+    public LocalDateTime getDecidedAt(){return decidedAt;}
+    public void setDecidedAt(LocalDateTime decidedAt){this.decidedAt=decidedAt;}
 }

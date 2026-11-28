@@ -23,8 +23,9 @@ public class ProfileController {
     private final AuthService authService;
     private final MobileVerificationService mobileVerification;
     private final ProfileImageService profileImages;
+    private final SecurityAuditService audit;
 
-    public ProfileController(AuthService authService, MobileVerificationService mobileVerification, ProfileImageService profileImages) { this.authService = authService; this.mobileVerification = mobileVerification; this.profileImages = profileImages; }
+    public ProfileController(AuthService authService, MobileVerificationService mobileVerification, ProfileImageService profileImages, SecurityAuditService audit) { this.authService = authService; this.mobileVerification = mobileVerification; this.profileImages = profileImages; this.audit = audit; }
 
     @GetMapping
     public CurrentUserResponse get(@AuthenticationPrincipal Jwt jwt) { return authService.current(jwt.getSubject()); }
@@ -48,7 +49,9 @@ public class ProfileController {
 
     @org.springframework.web.bind.annotation.PostMapping(value="/image", consumes=org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
     public Map<String,String> uploadImage(@AuthenticationPrincipal Jwt jwt, @org.springframework.web.bind.annotation.RequestParam("image") MultipartFile image) {
-        return Map.of("profileImageUrl", profileImages.upload(jwt.getSubject(), image));
+        String url = profileImages.upload(jwt.getSubject(), image);
+        audit.record("PROFILE_IMAGE_UPDATED", jwt.getSubject(), "self");
+        return Map.of("profileImageUrl", url);
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/image")
@@ -59,5 +62,5 @@ public class ProfileController {
 
     @org.springframework.web.bind.annotation.DeleteMapping("/image")
     @org.springframework.web.bind.annotation.ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
-    public void deleteImage(@AuthenticationPrincipal Jwt jwt) { profileImages.remove(jwt.getSubject()); }
+    public void deleteImage(@AuthenticationPrincipal Jwt jwt) { profileImages.remove(jwt.getSubject()); audit.record("PROFILE_IMAGE_REMOVED", jwt.getSubject(), "self"); }
 }

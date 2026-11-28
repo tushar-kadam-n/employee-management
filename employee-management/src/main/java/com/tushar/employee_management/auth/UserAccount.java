@@ -50,11 +50,17 @@ public class UserAccount {
     @Column(name = "email_verified")
     private Boolean emailVerified = true;
 
+    @Column(name = "setup_required")
+    private Boolean setupRequired = false;
+
     @Column(name = "mobile_verified")
     private Boolean mobileVerified = false;
 
     @Column(name = "phone_number", length = 40)
     private String phoneNumber;
+
+    @Column(name = "pending_phone_number", length = 40)
+    private String pendingPhoneNumber;
 
     @Column(name = "profile_image_path", length = 500)
     private String profileImagePath;
@@ -93,10 +99,14 @@ public class UserAccount {
     public void invalidateTokens() { tokenVersion = getTokenVersion() + 1; }
     public boolean isEmailVerified() { return !Boolean.FALSE.equals(emailVerified); }
     public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
+    public boolean isSetupRequired() { return Boolean.TRUE.equals(setupRequired); }
+    public void setSetupRequired(boolean setupRequired) { this.setupRequired = setupRequired; }
     public boolean isMobileVerified() { return Boolean.TRUE.equals(mobileVerified); }
     public void setMobileVerified(boolean mobileVerified) { this.mobileVerified = mobileVerified; }
     public String getPhoneNumber() { return phoneNumber; }
     public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+    public String getPendingPhoneNumber() { return pendingPhoneNumber; }
+    public void setPendingPhoneNumber(String pendingPhoneNumber) { this.pendingPhoneNumber = pendingPhoneNumber; }
     public String getProfileImagePath() { return profileImagePath; }
     public void setProfileImagePath(String profileImagePath) { this.profileImagePath = profileImagePath; }
     public boolean isLocked() { return lockedUntil != null && lockedUntil.isAfter(LocalDateTime.now()); }

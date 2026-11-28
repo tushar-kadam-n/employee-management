@@ -31,6 +31,9 @@ export async function requestPasswordReset(email: string): Promise<string> {
 export async function resetPassword(token: string, newPassword: string): Promise<string> {
   return (await api.post<{ message: string }>('/auth/reset-password', { token, newPassword })).data.message
 }
+export async function setupAccount(token: string, newPassword: string): Promise<string> {
+  return (await api.post<{ message: string }>('/auth/setup-account', { token, newPassword })).data.message
+}
 export async function verifyEmail(token: string): Promise<string> {
   return (await api.post<{ message: string }>('/auth/verify-email', { token })).data.message
 }

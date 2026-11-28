@@ -1,6 +1,6 @@
 import { api } from './api'
 import type { UserAccount, UserRole } from '../types/auth'
-export interface AccountCreate { email:string; password:string; role:UserRole; displayName:string; employeeId:number|null }
+export interface AccountCreate { email:string; role:UserRole; displayName:string; employeeId:number|null }
 export async function getAccounts(){return (await api.get<UserAccount[]>('/accounts')).data}
 export async function createAccount(input:AccountCreate){return (await api.post<UserAccount>('/accounts',input)).data}
 export async function updateAccountRole(id:number,role:UserRole){return (await api.patch<UserAccount>(`/accounts/${id}/role`,{role})).data}

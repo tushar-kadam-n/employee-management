@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Past;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Pattern;
+import java.util.Locale;
 
 public record EmployeeRequestDTO(
         @NotBlank(message = "Employee name cannot be blank") @Size(max = 160) String name,
@@ -27,4 +28,7 @@ public record EmployeeRequestDTO(
         EmploymentStatus employmentStatus,
         Long reportingManagerId,
         @Size(max = 2000) String address) {
+    public EmployeeRequestDTO {
+        email = email == null || email.isBlank() ? null : email.trim().toLowerCase(Locale.ROOT);
+    }
 }

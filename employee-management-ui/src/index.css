@@ -435,39 +435,39 @@ body {
 .password-form h3 { margin: 0 0 14px; color: #364255; font-size: 12px; }
 .password-form label small { margin: -2px 0 8px; color: #929baa; font-size: 9px; font-weight: 400; }
 
-:root[data-theme="dark"] { color-scheme: dark; background: #121821; color: #e6eaf0; }
-:root[data-theme="dark"] body,:root[data-theme="dark"] .app-shell,:root[data-theme="dark"] .main-area { background: #121821; color: #e6eaf0; }
-:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .table-card,:root[data-theme="dark"] .attendance-calendar-card,:root[data-theme="dark"] .attendance-day-card,:root[data-theme="dark"] .attendance-summary-card,:root[data-theme="dark"] .summary-card,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .toast,:root[data-theme="dark"] .login-card { background: #1b2430; border-color: #303b49; color: #e1e7ef; }
-:root[data-theme="dark"] .login-screen { background: #121821; }
-:root[data-theme="dark"] .brand,:root[data-theme="dark"] .page-heading h1,:root[data-theme="dark"] .table-card-header h2,:root[data-theme="dark"] .attendance-calendar-header h2,:root[data-theme="dark"] .attendance-day-heading h2,:root[data-theme="dark"] .profile-identity h2,:root[data-theme="dark"] .login-card h1,:root[data-theme="dark"] .modal-header h2,:root[data-theme="dark"] .state-panel h3 { color: #e8edf4; }
-:root[data-theme="dark"] .brand-light,:root[data-theme="dark"] .side-label,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] .heading-subtitle,:root[data-theme="dark"] .table-card-header p,:root[data-theme="dark"] .attendance-calendar-header p,:root[data-theme="dark"] .login-subtitle,:root[data-theme="dark"] .attendance-no-record,:root[data-theme="dark"] .profile-identity p { color: #9aa7b7; }
-:root[data-theme="dark"] .nav-link { color: #a8b3c2; }
-:root[data-theme="dark"] .nav-link:hover { color: #e5eaf1; background: #273344; }
-:root[data-theme="dark"] .nav-link.active { color: #a9bcff; background: #263657; }
-:root[data-theme="dark"] .breadcrumb strong,:root[data-theme="dark"] .topbar-account,:root[data-theme="dark"] .sidebar-account strong { color: #cbd4df; }
-:root[data-theme="dark"] .sidebar-account,:root[data-theme="dark"] .table-card-header,:root[data-theme="dark"] .profile-identity,:root[data-theme="dark"] .profile-details>div,:root[data-theme="dark"] .attendance-day-heading,:root[data-theme="dark"] .attendance-detail-list>div,:root[data-theme="dark"] .attendance-legend,:root[data-theme="dark"] .settings-account-info { border-color: #303b49; }
-:root[data-theme="dark"] thead { background: #222d3a; }
-:root[data-theme="dark"] th { color: #a1adbd; }
-:root[data-theme="dark"] td { color: #c4ceda; border-color: #2a3542; }
-:root[data-theme="dark"] tbody tr:hover { background: #202b38; }
-:root[data-theme="dark"] .employee-name,:root[data-theme="dark"] .summary-number,:root[data-theme="dark"] .stat-card strong,:root[data-theme="dark"] .distribution-row strong,:root[data-theme="dark"] .recent-row strong,:root[data-theme="dark"] .detail-grid dd,:root[data-theme="dark"] .profile-details dd,:root[data-theme="dark"] .attendance-detail-list dd,:root[data-theme="dark"] .settings-account-info strong { color: #e0e6ee; }
-:root[data-theme="dark"] .search-control,:root[data-theme="dark"] .department-control,:root[data-theme="dark"] .pagination-button,:root[data-theme="dark"] .inline-select,:root[data-theme="dark"] .module-toolbar input,:root[data-theme="dark"] .balances-heading select,:root[data-theme="dark"] .attendance-employee-picker select,:root[data-theme="dark"] .attendance-status-control select,:root[data-theme="dark"] .employee-form input,:root[data-theme="dark"] .employee-form select,:root[data-theme="dark"] .employee-form textarea,:root[data-theme="dark"] .profile-form textarea,:root[data-theme="dark"] .login-form input,:root[data-theme="dark"] .settings-select-label select { color: #e0e6ee; border-color: #3a4655; background: #171f29; }
-:root[data-theme="dark"] .employee-form label,:root[data-theme="dark"] .login-form label,:root[data-theme="dark"] .settings-select-label,:root[data-theme="dark"] .profile-details dt,:root[data-theme="dark"] .attendance-detail-list dt { color: #aab5c3; }
-:root[data-theme="dark"] .button-secondary { color: #d4dce6; border-color: #3b4756; background: #232e3b; }
-:root[data-theme="dark"] .button-secondary:hover:not(:disabled) { background: #2b3745; }
-:root[data-theme="dark"] .count-pill,:root[data-theme="dark"] .department-tag,:root[data-theme="dark"] .state-icon,:root[data-theme="dark"] .attendance-no-record { background: #273240; color: #b1bdcb; }
-:root[data-theme="dark"] .attendance-calendar-day { border-color: #34404e; }
-:root[data-theme="dark"] .attendance-calendar-day.day-present { background: #1d382f; }
-:root[data-theme="dark"] .attendance-calendar-day.day-absent { background: #3b2829; }
-:root[data-theme="dark"] .attendance-calendar-day.day-half-day { background: #3b3323; }
-:root[data-theme="dark"] .attendance-calendar-day.day-leave { background: #302947; }
-:root[data-theme="dark"] .attendance-calendar-day.day-weekend,:root[data-theme="dark"] .attendance-calendar-day.day-no-record { background: #202a36; }
-:root[data-theme="dark"] .attendance-calendar-day.day-selected { border-color: #839bfb; }
-:root[data-theme="dark"] .attendance-calendar-day .calendar-day-number { color: #e1e7ef; }
-:root[data-theme="dark"] .calendar-navigation button { color: #d5deea; border-color: #3a4655; background: #202a36; }
-:root[data-theme="dark"] .profile-avatar,:root[data-theme="dark"] .stat-icon { background: #263657; color: #afc1ff; }
-:root[data-theme="dark"] .login-brand { color: #e8edf4; }
-:root[data-theme="dark"] .pagination-button:disabled { color: #697789; background: #1b2430; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) { color-scheme: dark; background: #121821; color: #e6eaf0; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) body,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .app-shell,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .main-area { background: #121821; color: #e6eaf0; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .sidebar,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .topbar,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .table-card,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-card,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-day-card,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-summary-card,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .summary-card,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .modal,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .toast,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-card { background: #1b2430; border-color: #303b49; color: #e1e7ef; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-screen { background: #121821; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .brand,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .page-heading h1,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .table-card-header h2,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-header h2,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-day-heading h2,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-identity h2,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-card h1,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .modal-header h2,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .state-panel h3 { color: #e8edf4; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .brand-light,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .side-label,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .eyebrow,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .heading-subtitle,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .table-card-header p,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-header p,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-subtitle,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-no-record,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-identity p { color: #9aa7b7; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .nav-link { color: #a8b3c2; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .nav-link:hover { color: #e5eaf1; background: #273344; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .nav-link.active { color: #a9bcff; background: #263657; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .breadcrumb strong,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .topbar-account,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .sidebar-account strong { color: #cbd4df; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .sidebar-account,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .table-card-header,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-identity,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-details>div,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-day-heading,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-detail-list>div,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-legend,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .settings-account-info { border-color: #303b49; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) thead { background: #222d3a; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) th { color: #a1adbd; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) td { color: #c4ceda; border-color: #2a3542; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) tbody tr:hover { background: #202b38; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .employee-name,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .summary-number,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .stat-card strong,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .distribution-row strong,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .recent-row strong,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .detail-grid dd,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-details dd,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-detail-list dd,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .settings-account-info strong { color: #e0e6ee; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .search-control,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .department-control,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .pagination-button,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .inline-select,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .module-toolbar input,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .balances-heading select,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-employee-picker select,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-status-control select,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .employee-form input,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .employee-form select,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .employee-form textarea,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-form textarea,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-form input,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .settings-select-label select { color: #e0e6ee; border-color: #3a4655; background: #171f29; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .employee-form label,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-form label,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .settings-select-label,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-details dt,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-detail-list dt { color: #aab5c3; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .button-secondary { color: #d4dce6; border-color: #3b4756; background: #232e3b; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .button-secondary:hover:not(:disabled) { background: #2b3745; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .count-pill,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .department-tag,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .state-icon,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-no-record { background: #273240; color: #b1bdcb; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day { border-color: #34404e; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-present { background: #1d382f; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-absent { background: #3b2829; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-half-day { background: #3b3323; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-leave { background: #302947; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-weekend,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-no-record { background: #202a36; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day.day-selected { border-color: #839bfb; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .attendance-calendar-day .calendar-day-number { color: #e1e7ef; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .calendar-navigation button { color: #d5deea; border-color: #3a4655; background: #202a36; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .profile-avatar,:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .stat-icon { background: #263657; color: #afc1ff; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .login-brand { color: #e8edf4; }
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .pagination-button:disabled { color: #697789; background: #1b2430; }
 
 @media(prefers-color-scheme:dark) {
   :root[data-theme="system"] { color-scheme: dark; background: #121821; color: #e6eaf0; }
@@ -507,3 +507,179 @@ body {
 
 @media(max-width:760px) { .profile-layout,.settings-layout { grid-template-columns: 1fr; } }
 @media(max-width:560px) { .login-card { padding: 25px 20px; } .profile-details { grid-template-columns: 1fr 1fr; } }
+
+/* Responsive application shell and page-level layouts. */
+*,*::before,*::after { box-sizing: border-box; }
+html,body,#root { width: 100%; min-width: 320px; max-width: 100%; }
+body { overflow-x: hidden; }
+.app-shell,.main-area,.page-content,.table-card,.attendance-calendar-layout,.dashboard-grid { min-width: 0; }
+.menu-toggle { display: none; }
+.navigation-backdrop { display: none; }
+.email-field { display: grid; gap: 7px; color: #435065; font-size: 11px; font-weight: 650; }
+.email-field input { width: 100%; min-width: 0; }
+.email-field [aria-invalid="true"] { border-color: #d95858; }
+.email-field .field-error { margin: -2px 0 4px; font-size: 11px; }
+input,select,textarea,button { max-width: 100%; }
+:where(a,button,input,select,textarea):focus-visible { outline: 3px solid #5579ec88; outline-offset: 2px; }
+.table-scroll { max-width: 100%; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+.table-scroll table { min-width: 620px; }
+.modal { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; min-height: 0; }
+.modal-header { flex: 0 0 62px; }
+.modal>.employee-form { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal-backdrop { overflow-y: auto; align-items: center; }
+.form-actions .button,.row-actions .icon-button,.calendar-navigation button { min-height: 40px; }
+.profile-avatar-image { max-width: 100%; }
+.dashboard-verification,.personal-attendance-stats { overflow-wrap: anywhere; }
+
+@media (min-width: 681px) and (max-width: 1279px) {
+  .topbar { padding-inline: 26px; }
+  .page-content { padding-inline: 26px; }
+}
+
+@media (max-width: 1023px) {
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, calc(100vw - 52px)); height: 100dvh; padding: 22px 17px 18px; transform: translateX(-105%); transition: transform .2s ease; z-index: 12; overflow-y: auto; box-shadow: 12px 0 30px #15203320; }
+  .navigation-open .sidebar { transform: translateX(0); }
+  .navigation-backdrop { display: block; position: fixed; inset: 0; z-index: 11; width: 100%; height: 100%; border: 0; background: #15203370; }
+  .main-area { margin-left: 0; }
+  .menu-toggle { display: inline-flex; width: 44px; height: 44px; flex: 0 0 44px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border: 1px solid #e2e7ef; border-radius: 8px; color: #4a566a; background: transparent; cursor: pointer; }
+  .menu-toggle span { width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+  .topbar { justify-content: flex-start; gap: 15px; }
+  .topbar-account { max-width: 45%; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sidebar .side-label { display: block; }
+  .sidebar nav { display: grid; margin: 0; }
+  .sidebar .nav-link { height: 44px; gap: 12px; padding: 0 12px; font-size: 13px; }
+  .sidebar-bottom { display: flex; }
+  .sidebar .settings-label { margin-top: 28px; }
+  .sidebar-account { display: flex; }
+  .attendance-summary { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .attendance-calendar-layout { grid-template-columns: minmax(0,1fr); }
+  .attendance-day-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 20px; }
+  .attendance-day-heading { grid-row: span 2; }
+}
+
+@media (max-width: 860px) {
+  .dashboard-grid { grid-template-columns: minmax(0,1fr); }
+  .stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .leave-grid { grid-template-columns: minmax(0,1fr); }
+  .profile-layout,.settings-layout { grid-template-columns: minmax(0,1fr); }
+  .table-card-header { flex-wrap: wrap; gap: 10px 14px; padding-block: 14px; }
+  .table-card-header>div { min-width: 0; flex: 1 1 220px; }
+  .module-search { flex: 1 1 180px; min-width: 0; }
+}
+
+@media (max-width: 680px) {
+  .topbar { height: 58px; padding-inline: 12px; gap: 10px; }
+  .breadcrumb { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+  .topbar-account { max-width: 44%; font-size: 10px; }
+  .page-content { padding: 23px 14px 16px; }
+  .page-heading { align-items: stretch; flex-direction: column; gap: 13px; margin-bottom: 19px; }
+  .page-heading h1 { font-size: 24px; overflow-wrap: anywhere; }
+  .heading-subtitle { max-width: none; font-size: 12px; }
+  .page-heading>.button { align-self: flex-start; min-height: 42px; font-size: 12px; white-space: normal; }
+  .button { min-height: 44px; }
+  .row-actions .icon-button,.modal-header .icon-button { width: 44px; min-height: 44px; }
+  .calendar-navigation button { width: 44px; min-height: 44px; }
+  .stat-grid { gap: 9px; }
+  .stat-card { min-height: 84px; gap: 9px; padding: 11px; }
+  .stat-card strong { font-size: 19px; }
+  .summary-card { min-height: 82px; height: auto; gap: 10px; padding: 12px; }
+  .summary-caption { max-width: 35%; text-align: right; overflow-wrap: anywhere; }
+  .dashboard-grid { gap: 12px; }
+  .joining-card { overflow: hidden; }
+  .join-bars { gap: 5px; padding-inline: 10px; }
+  .join-bar-item { font-size: 8px; }
+  .distribution-row { grid-template-columns: minmax(64px,90px) minmax(35px,1fr) 22px; gap: 7px; }
+  .detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 12px; }
+  .form-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .employee-form .form-span { grid-column: auto; }
+  .employee-form { padding-inline: 16px; }
+  .employee-form input,.employee-form select,.employee-form textarea,.profile-form input,.profile-form textarea { min-height: 44px; }
+  .form-actions { flex-wrap: wrap; }
+  .form-actions .button { flex: 1 1 120px; min-height: 44px; }
+  .modal-backdrop { place-items: start center; padding: 12px; }
+  .modal { max-height: calc(100dvh - 24px); border-radius: 10px; }
+  .modal-header { flex-basis: 56px; padding-inline: 16px; }
+  .attendance-summary { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .attendance-summary-card { padding: 10px; gap: 8px; }
+  .attendance-calendar-card { padding: 11px; }
+  .attendance-calendar-header { margin-bottom: 12px; }
+  .attendance-calendar-header h2 { font-size: 14px; }
+  .attendance-weekdays span { padding-inline: 1px; font-size: 8px; }
+  .attendance-calendar-grid { gap: 3px; }
+  .attendance-calendar-day { min-height: 52px; align-items: center; padding: 4px 1px; border-radius: 6px; }
+  .calendar-day-number { font-size: 10px; }
+  .calendar-day-status { gap: 0; font-size: 0; }
+  .calendar-day-status b,.legend-item b { width: 16px; height: 16px; flex-basis: 16px; font-size: 9px; }
+  .attendance-calendar-blank { min-height: 52px; }
+  .attendance-legend { gap: 8px; }
+  .attendance-day-card { display: block; padding: 13px; }
+  .attendance-detail-list>div { align-items: flex-start; }
+  .balances-heading { align-items: stretch; flex-direction: column; }
+  .balances-heading select { width: 100%; min-height: 42px; }
+  .balance-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .leave-balances { padding: 14px; }
+  .account-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
+  .account-filters label { grid-column: 1 / -1; min-width: 0; min-height: 42px; }
+  .account-filters label input { width: 100%; min-width: 0; }
+  .account-filters select { width: 100%; min-height: 42px; min-width: 0; }
+  .table-scroll { margin-inline: 0; }
+  .table-scroll table { min-width: 620px; }
+  .table-card-header { align-items: flex-start; }
+  .profile-identity { align-items: flex-start; flex-wrap: wrap; }
+  .profile-identity .status-pill { margin-left: 56px; }
+  .profile-details { grid-template-columns: minmax(0,1fr); }
+  .profile-image-controls,.verification-actions { align-items: stretch; flex-direction: column; }
+  .profile-image-controls input { max-width: 100%; }
+  .settings-account-info { grid-template-columns: minmax(75px,.4fr) minmax(0,1fr); padding-inline: 14px; overflow-wrap: anywhere; }
+  .settings-content { padding: 14px; }
+  .settings-select-label { max-width: none; }
+  .settings-select-label select { min-height: 44px; }
+  .login-screen { min-height: 100dvh; padding: 14px; }
+  .login-card { padding: 24px 18px; }
+  .login-brand { margin-bottom: 26px; }
+  .login-form input,.login-form .button { min-height: 44px; }
+  .login-links { align-items: flex-start; flex-direction: column; }
+  .table-card-header h2,.table-card-header p { overflow-wrap: anywhere; }
+  .pagination-bar { padding-inline: 12px; }
+}
+
+@media (max-width: 380px) {
+  .page-content { padding-inline: 11px; }
+  .topbar { padding-inline: 9px; gap: 8px; }
+  .topbar-account { max-width: 40%; font-size: 9px; }
+  .attendance-calendar-card { padding: 8px; }
+  .attendance-calendar-day { min-height: 46px; }
+  .attendance-calendar-blank { min-height: 46px; }
+  .calendar-day-status b { width: 14px; height: 14px; flex-basis: 14px; font-size: 8px; }
+  .summary-caption { font-size: 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+:root:is([data-theme="dark"],[data-theme="midnight"],[data-theme="forest"]) .menu-toggle { color: #d6dfeb; border-color: #3a4655; }
+:root[data-theme="midnight"] { color-scheme: dark; background: #080f1f; color: #e5ebf6; }
+:root[data-theme="midnight"] body,:root[data-theme="midnight"] .app-shell,:root[data-theme="midnight"] .main-area { background: #080f1f; color: #e5ebf6; }
+:root[data-theme="midnight"] .sidebar,:root[data-theme="midnight"] .topbar,:root[data-theme="midnight"] .table-card,:root[data-theme="midnight"] .attendance-calendar-card,:root[data-theme="midnight"] .attendance-day-card,:root[data-theme="midnight"] .attendance-summary-card,:root[data-theme="midnight"] .summary-card,:root[data-theme="midnight"] .modal,:root[data-theme="midnight"] .toast,:root[data-theme="midnight"] .login-card { background: #111b30; border-color: #273650; }
+:root[data-theme="midnight"] .login-screen { background: #080f1f; }
+:root[data-theme="midnight"] .nav-link.active { color: #c0cbff; background: #26375c; }
+:root[data-theme="midnight"] .button-primary { background: #617fe9; }
+:root[data-theme="midnight"] .attendance-calendar-day.day-present { background: #19372e; }
+:root[data-theme="midnight"] .attendance-calendar-day.day-absent { background: #3a292f; }
+:root[data-theme="midnight"] .attendance-calendar-day.day-half-day { background: #3b3324; }
+:root[data-theme="midnight"] .attendance-calendar-day.day-leave { background: #30294b; }
+:root[data-theme="midnight"] .attendance-calendar-day.day-weekend,:root[data-theme="midnight"] .attendance-calendar-day.day-no-record { background: #19243a; }
+:root[data-theme="forest"] { color-scheme: dark; background: #111a14; color: #e1ebe2; }
+:root[data-theme="forest"] body,:root[data-theme="forest"] .app-shell,:root[data-theme="forest"] .main-area { background: #111a14; color: #e1ebe2; }
+:root[data-theme="forest"] .sidebar,:root[data-theme="forest"] .topbar,:root[data-theme="forest"] .table-card,:root[data-theme="forest"] .attendance-calendar-card,:root[data-theme="forest"] .attendance-day-card,:root[data-theme="forest"] .attendance-summary-card,:root[data-theme="forest"] .summary-card,:root[data-theme="forest"] .modal,:root[data-theme="forest"] .toast,:root[data-theme="forest"] .login-card { background: #1b2920; border-color: #35483a; }
+:root[data-theme="forest"] .login-screen { background: #111a14; }
+:root[data-theme="forest"] .brand-mark,:root[data-theme="forest"] .button-primary { background: #3e805d; }
+:root[data-theme="forest"] .nav-link.active { color: #b7e4c4; background: #294333; }
+:root[data-theme="forest"] .nav-link:hover { background: #26372b; }
+:root[data-theme="forest"] .summary-icon,:root[data-theme="forest"] .profile-avatar,:root[data-theme="forest"] .stat-icon { background: #294333; color: #b7e4c4; }
+:root[data-theme="forest"] .attendance-calendar-day.day-present { background: #1c3a2b; }
+:root[data-theme="forest"] .attendance-calendar-day.day-absent { background: #3b2928; }
+:root[data-theme="forest"] .attendance-calendar-day.day-half-day { background: #3b3524; }
+:root[data-theme="forest"] .attendance-calendar-day.day-leave { background: #302c42; }
+:root[data-theme="forest"] .attendance-calendar-day.day-weekend,:root[data-theme="forest"] .attendance-calendar-day.day-no-record { background: #202d23; }

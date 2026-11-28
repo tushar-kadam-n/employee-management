@@ -37,7 +37,7 @@ export function ProfilePage() {
   const submit = async (event: FormEvent) => {
     event.preventDefault(); setSaving(true)
     try {
-      const updated = await updateProfile({ fullName, phoneNumber: phoneNumber || null, address: address || null })
+      const updated = await updateProfile({ fullName, phoneNumber: profile?.phoneNumber ?? null, address: address || null })
       setProfile(updated); updateUser(updated); setToast({ message: 'Profile updated.', type: 'success' })
     } catch (reason) { setToast({ message: getErrorMessage(reason, 'Unable to update your profile.'), type: 'error' }) }
     finally { setSaving(false) }
@@ -46,14 +46,18 @@ export function ProfilePage() {
   const fields: [string, string][] = [
     ['First name', profile?.firstName ?? '—'],
     ['Last name', profile?.lastName ?? '—'],
+    ['Date of birth', profile?.dateOfBirth ?? '—'],
+    ['Gender', profile?.gender ?? '—'],
     ['Employee ID', profile?.employeeId ? String(profile.employeeId) : 'Not linked'],
     ['Department', profile?.department ?? 'Not assigned'],
     ['Designation', profile?.designation ?? 'Not assigned'],
     ['Date of joining', profile?.dateOfJoining ?? '—'],
+    ['Reporting manager', profile?.reportingManagerName ?? 'Not assigned'],
     ['Role', profile?.role ?? '—'],
     ['Account status', profile?.enabled ? 'Active' : 'Disabled'],
     ['Email verification', profile?.emailVerified ? 'Verified' : 'Not verified'],
     ['Mobile verification', profile?.mobileVerified ? 'Verified' : 'Not verified'],
+    ['Last login', profile?.lastLoginAt ? new Date(profile.lastLoginAt).toLocaleString() : 'Never'],
   ]
 
   const uploadImage = async () => {
@@ -85,7 +89,7 @@ export function ProfilePage() {
           <label>Full name<input required maxLength={150} value={fullName} onChange={event => setFullName(event.target.value)} /></label>
           <label>Email<input type="email" value={profile.email} disabled /></label>
           <label>Phone number<input maxLength={40} value={phoneNumber} onChange={event => setPhoneNumber(event.target.value)} /></label>
-          {!profile.mobileVerified && <div className="verification-actions"><button type="button" className="button button-secondary" onClick={()=>void sendOtp()}>Send mobile code</button>{otpRequested&&<><label>Verification code<input inputMode="numeric" maxLength={6} value={otp} onChange={event=>setOtp(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={()=>void verifyOtp()}>Verify mobile</button></>}</div>}
+          {(!profile.mobileVerified || phoneNumber !== (profile.phoneNumber ?? '')) && <div className="verification-actions"><p className="form-intro">A changed number is saved only after its OTP is verified. Your current verified number remains active until then.</p><button type="button" className="button button-secondary" disabled={!phoneNumber.trim()} onClick={()=>void sendOtp()}>Send mobile code</button>{otpRequested&&<><label>Verification code<input inputMode="numeric" maxLength={6} value={otp} onChange={event=>setOtp(event.target.value)} /></label><button type="button" className="button button-secondary" onClick={()=>void verifyOtp()}>Verify mobile</button></>}</div>}
           <label>Address<textarea rows={3} maxLength={2000} value={address} onChange={event => setAddress(event.target.value)} /></label>
           <button className="button button-primary" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button>
         </form>

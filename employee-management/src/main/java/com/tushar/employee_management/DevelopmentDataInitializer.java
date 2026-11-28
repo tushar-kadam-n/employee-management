@@ -11,6 +11,7 @@ import java.util.Map;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -33,9 +34,10 @@ import com.tushar.employee_management.leave.LeaveStatus;
 import com.tushar.employee_management.leave.LeaveType;
 import com.tushar.employee_management.leave.LeaveTypeRepository;
 
-/** Recreates deterministic demo data only when the explicit {@code demo-reset} profile is active. */
+/** Seeds deterministic local data only when the explicit {@code demo-reset} profile is active and EMS tables are empty. */
 @Component
 @Profile("demo-reset")
+@Order(5)
 public class DevelopmentDataInitializer implements ApplicationRunner {
     private final TransactionTemplate transactions;
     private final EmployeeRepository employees;
@@ -63,37 +65,16 @@ public class DevelopmentDataInitializer implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         transactions.executeWithoutResult(status -> {
-            clearExistingData();
+            if (employees.count() > 0 || departments.count() > 0 || designations.count() > 0
+                    || attendance.count() > 0 || leaveRequests.count() > 0 || leaveBalances.count() > 0
+                    || leaveTypes.count() > 0) {
+                return;
+            }
             seedDepartmentsAndDesignations();
             List<Employee> people = seedEmployees();
             seedAttendance(people);
             seedLeave(people);
         });
-    }
-
-    private void clearExistingData() {
-        attendance.deleteAllInBatch();
-        leaveRequests.deleteAllInBatch();
-        leaveBalances.deleteAllInBatch();
-
-        List<Employee> people = employees.findAll();
-        people.forEach(person -> {
-            person.setReportingManager(null);
-            person.setDepartmentRecord(null);
-            person.setDesignationRecord(null);
-        });
-        employees.saveAll(people);
-        employees.flush();
-
-        List<Department> existingDepartments = departments.findAll();
-        existingDepartments.forEach(department -> department.setManager(null));
-        departments.saveAll(existingDepartments);
-        departments.flush();
-
-        designations.deleteAllInBatch();
-        departments.deleteAllInBatch();
-        employees.deleteAllInBatch();
-        leaveTypes.deleteAllInBatch();
     }
 
     private Map<String, Department> seedDepartmentsAndDesignations() {
@@ -176,12 +157,12 @@ public class DevelopmentDataInitializer implements ApplicationRunner {
             person.setDesignationRecord(designationByName.get(row[3]));
             person.setEmploymentType(EmploymentType.valueOf(row[4]));
             person.setEmploymentStatus(EmploymentStatus.valueOf(row[5]));
-            person.setEmail((row[0] + "." + row[1] + String.format("%02d", i + 1)).toLowerCase() + "@dev.example.test");
+            person.setEmail((row[0] + "." + row[1]).toLowerCase() + "@northstar.example.test");
             person.setPhoneNumber("+91 90000 " + String.format("%5d", 10000 + i).replace(' ', '0'));
             person.setDateOfBirth(LocalDate.of(1987 + (i % 12), 1 + (i * 5 % 12), 1 + (i * 7 % 27)));
             person.setGender(i % 3 == 0 ? "Female" : (i % 3 == 1 ? "Male" : "Non-binary"));
             person.setDateOfJoining(today.minusMonths(2 + ((i * 7) % 65)).withDayOfMonth(1 + (i * 3 % 27)));
-            person.setAddress((100 + i) + " Sample Residency, " + cityFor(i) + ", India");
+            person.setAddress((100 + i) + " Northstar Residency, " + cityFor(i) + ", India");
             result.add(employees.save(person));
         }
         employees.flush();
@@ -303,6 +284,6 @@ public class DevelopmentDataInitializer implements ApplicationRunner {
     }
 
     private String balanceKey(Employee employee, LeaveType type) { return employee.getId() + ":" + type.getId(); }
-    private String descriptionFor(String department) { return "Fictional demo team for " + department.toLowerCase() + " operations."; }
+    private String descriptionFor(String department) { return "Provides the " + department + " function for Northstar Services."; }
     private String cityFor(int index) { return List.of("Pune", "Bengaluru", "Hyderabad", "Mumbai", "Chennai", "Ahmedabad").get(index % 6); }
 }

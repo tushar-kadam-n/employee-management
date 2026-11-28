@@ -14,6 +14,6 @@ class LeaveServiceTests {
         when(requests.existsByEmployee_IdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(2L,LeaveStatus.PENDING,LocalDate.of(2026,6,5),LocalDate.of(2026,6,2))).thenReturn(true);
         LeaveService service=new LeaveService(requests,types,balances,employees);
         var input=new com.tushar.employee_management.dto.LeaveRequestInput(2L,1L,LocalDate.of(2026,6,2),LocalDate.of(2026,6,5),"Family event");
-        assertThrows(BusinessConflictException.class,()->service.apply(input));
+        assertThrows(BusinessConflictException.class,()->service.apply(input, "user@example.test"));
     }
 }

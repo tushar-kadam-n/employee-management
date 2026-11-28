@@ -75,10 +75,10 @@ public class DashboardService {
         LocalDate today=LocalDate.now(); LocalDate cursor=month.atDay(1);int working=0;
         while(!cursor.isAfter(today)&&cursor.getMonthValue()==month.getMonthValue()){if(cursor.getDayOfWeek().getValue()<6)working++;cursor=cursor.plusDays(1);}
         var scopedRequests=leaveService.requests(null).stream().filter(r->visible==null||visible.contains(r.employeeId())).toList();
-        int pending=(int)scopedRequests.stream().filter(r->r.status()==LeaveStatus.PENDING).count();
+        var approvals=role==UserRole.MANAGER?scopedRequests.stream().filter(r->r.status()==LeaveStatus.PENDING&&java.util.Objects.equals(r.approverEmployeeId(),ownId)).toList():List.<com.tushar.employee_management.dto.LeaveRequestResponse>of();
+        int pending=role==UserRole.MANAGER?approvals.size():(int)scopedRequests.stream().filter(r->r.status()==LeaveStatus.PENDING).count();
         int approvedLeaveDays=(int)scopedRequests.stream().filter(r->r.status()==LeaveStatus.APPROVED&&r.startDate().getMonthValue()==month.getMonthValue()&&r.startDate().getYear()==month.getYear()).mapToLong(r->java.time.temporal.ChronoUnit.DAYS.between(r.startDate(),r.endDate())+1).sum();
         var balances=role==UserRole.EMPLOYEE?leaveService.balances(ownId,LocalDate.now().getYear()):List.<com.tushar.employee_management.dto.LeaveBalanceResponse>of();
-        var approvals=role==UserRole.MANAGER?scopedRequests.stream().filter(r->r.status()==LeaveStatus.PENDING).toList():List.<com.tushar.employee_management.dto.LeaveRequestResponse>of();
         int attendanceDenominator=working*(role==UserRole.MANAGER?teamSize+1:1);
         double percent=attendanceDenominator==0?0:Math.min(100.0,(present+half*0.5)*100.0/attendanceDenominator);
         return new PersonalDashboardResponse(role.name(),employee.getName(),ownId,teamSize,present,absent,half,approvedLeaveDays,working,percent,pending,balances,approvals);

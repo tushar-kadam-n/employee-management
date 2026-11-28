@@ -3,6 +3,7 @@ package com.tushar.employee_management;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.tushar.employee_management.employee.Department;
@@ -16,6 +17,7 @@ import com.tushar.employee_management.leave.LeaveTypeRepository;
 
 @Component
 @Profile("!demo-reset")
+@Order(10)
 public class LegacyDataInitializer implements ApplicationRunner {
     private final TransactionTemplate transactions;
     private final EmployeeRepository employees;
@@ -28,6 +30,7 @@ public class LegacyDataInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        if (args.containsOption("ems.dev-reset-test-passwords")) return;
         transactions.executeWithoutResult(status -> {
             for (Employee employee : employees.findAll()) {
                 if (employee.getFirstName()==null && employee.getName()!=null) {
@@ -44,13 +47,20 @@ public class LegacyDataInitializer implements ApplicationRunner {
                 }
             }
             employees.flush();
-            seedLeaveType("Casual",12,"Casual Leave");
-            seedLeaveType("Sick",10,"Sick Leave");
-            seedLeaveType("Earned",15,"Earned Leave");
+            seedLeaveType("Casual Leave",12,"Casual");
+            seedLeaveType("Sick Leave",10,"Sick");
+            seedLeaveType("Earned Leave",15,"Earned");
         });
     }
 
-    private void seedLeaveType(String name, double days, String longName) {
-        if (leaveTypes.findByNameIgnoreCase(name).isEmpty() && leaveTypes.findByNameIgnoreCase(longName).isEmpty()) { LeaveType type=new LeaveType(); type.setName(name); type.setAnnualAllowance(days); leaveTypes.save(type); }
+    private void seedLeaveType(String name, double days, String alias) {
+        if (leaveTypes.findByNameIgnoreCase(name).isPresent()) return;
+        LeaveType existingAlias = leaveTypes.findByNameIgnoreCase(alias).orElse(null);
+        if (existingAlias != null) {
+            existingAlias.setName(name);
+            leaveTypes.save(existingAlias);
+            return;
+        }
+        LeaveType type=new LeaveType(); type.setName(name); type.setAnnualAllowance(days); leaveTypes.save(type);
     }
 }

@@ -79,6 +79,13 @@ public class AuthController {
         return Map.of("message", "Email address verified. You can now sign in.");
     }
 
+    @PostMapping("/setup-account")
+    @Operation(security = {})
+    public Map<String, String> setupAccount(@Valid @RequestBody AccountSetupRequest request) {
+        accountActions.setupAccount(request.token(), request.newPassword());
+        return Map.of("message", "Account activated. You can now sign in with your new password.");
+    }
+
     @GetMapping("/me")
     @PreAuthorize("isAuthenticated()")
     public CurrentUserResponse current(@AuthenticationPrincipal Jwt jwt) { return authService.current(jwt.getSubject()); }
