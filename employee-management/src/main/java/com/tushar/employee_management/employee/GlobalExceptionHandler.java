@@ -1,56 +1,103 @@
 package com.tushar.employee_management.employee;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import java.util.Map;
-import java.util.Optional;
-import org.springframework.dao.DataIntegrityViolationException;
-import com.tushar.employee_management.employee.BusinessConflictException;
-import com.tushar.employee_management.employee.EmployeeValidationException;
+import org.springframework.web.server.ResponseStatusException;
+import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-        @ExceptionHandler(EmployeeNotFoundException.class)
-        @ResponseStatus(HttpStatus.NOT_FOUND)
-        public Map<String, String> handleEmployeeNotFound(
-                        EmployeeNotFoundException ex) {
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> handleEmployeeNotFound(EmployeeNotFoundException exception) {
+        return Map.of("message", exception.getMessage());
+    }
 
-                return Map.of(
-                                "message",
-                                ex.getMessage());
+    @ExceptionHandler(EmployeeValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleBusinessValidation(EmployeeValidationException exception) {
+        return Map.of("message", exception.getMessage());
+    }
+
+    @ExceptionHandler({BusinessConflictException.class, DataIntegrityViolationException.class})
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> handleConflict(RuntimeException exception) {
+        String message = exception instanceof BusinessConflictException
+                ? exception.getMessage()
+                : "The operation conflicts with existing records";
+        if (message != null && message.toLowerCase(java.util.Locale.ROOT).contains("email")) {
+            return Map.of("message", message, "field", "email");
         }
+        return Map.of("message", message == null ? "The operation conflicts with existing records" : message);
+    }
 
-        @ExceptionHandler(EmployeeValidationException.class)
-        @ResponseStatus(HttpStatus.BAD_REQUEST)
-        public Map<String, String> handleBusinessValidation(EmployeeValidationException ex) {
-                return Map.of("message", ex.getMessage());
-        }
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidationErrors(MethodArgumentNotValidException exception) {
+        Map<String, String> errors = exception.getBindingResult().getFieldErrors().stream()
+                .collect(Collectors.toMap(error -> error.getField(),
+                        error -> Optional.ofNullable(error.getDefaultMessage()).orElse("Invalid value"),
+                        (first, ignored) -> first, LinkedHashMap::new));
+        String firstField = errors.keySet().stream().findFirst().orElse("");
+        String message = errors.getOrDefault(firstField, "Validation failed");
+        return ResponseEntity.badRequest().body(Map.of(
+                "message", message,
+                "field", firstField,
+                "errors", errors));
+    }
 
-        @ExceptionHandler({BusinessConflictException.class, DataIntegrityViolationException.class})
-        @ResponseStatus(HttpStatus.CONFLICT)
-        public Map<String, String> handleConflict(RuntimeException ex) {
-                String message = ex instanceof BusinessConflictException ? ex.getMessage() : "The operation conflicts with existing records";
-                if (message != null && message.toLowerCase(java.util.Locale.ROOT).contains("email")) {
-                        return Map.of("message", message, "field", "email");
-                }
-                return Map.of("message", message == null ? "The operation conflicts with existing records" : message);
-        }
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleConstraintViolation(ConstraintViolationException exception) {
+        String message = exception.getConstraintViolations().stream()
+                .map(violation -> violation.getMessage())
+                .filter(value -> value != null && !value.isBlank())
+                .findFirst()
+                .orElse("The request contains an invalid value");
+        return Map.of("message", message);
+    }
 
-        @ExceptionHandler(MethodArgumentNotValidException.class)
-        @ResponseStatus(HttpStatus.BAD_REQUEST)
-        public Map<String, String> handleValidationErrors(
-                        MethodArgumentNotValidException ex) {
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleUnreadableRequest(HttpMessageNotReadableException exception) {
+        return Map.of("message", "The request contains an invalid or unsupported value.");
+    }
 
-                var fieldError = ex.getBindingResult().getFieldError();
-                String errorMessage = Optional.ofNullable(fieldError)
-                                .map(error -> error.getDefaultMessage())
-                                .orElse("Validation failed");
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Map<String, String> handleAccessDenied(AccessDeniedException exception) {
+        return Map.of("message", "You do not have permission to perform this action.");
+    }
 
-                return Map.of("message", errorMessage,
-                                "field", Optional.ofNullable(fieldError).map(error -> error.getField()).orElse(""));
-        }
+    @ExceptionHandler(AuthenticationException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public Map<String, String> handleAuthenticationFailure(AuthenticationException exception) {
+        return Map.of("message", "Authentication is required or the credentials are invalid.");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleResponseStatus(ResponseStatusException exception) {
+        HttpStatus status = HttpStatus.valueOf(exception.getStatusCode().value());
+        String reason = exception.getReason();
+        return ResponseEntity.status(status).body(Map.of(
+                "message", reason == null || reason.isBlank() ? status.getReasonPhrase() : reason));
+    }
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public Map<String, String> handleUnexpected(Exception exception) {
+        return Map.of("message", "An unexpected error occurred. Please try again.");
+    }
 }

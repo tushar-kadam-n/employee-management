@@ -1,6 +1,7 @@
 package com.tushar.employee_management.attendance;
 
 import java.time.LocalDate;
+import java.time.DateTimeException;
 import java.time.LocalTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -10,6 +11,7 @@ import com.tushar.employee_management.employee.BusinessConflictException;
 import com.tushar.employee_management.employee.Employee;
 import com.tushar.employee_management.employee.EmployeeNotFoundException;
 import com.tushar.employee_management.employee.EmployeeRepository;
+import com.tushar.employee_management.employee.EmployeeValidationException;
 
 @Service
 public class AttendanceService {
@@ -47,8 +49,14 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<AttendanceResponse> monthly(Long employeeId, int year, int month) {
-        if (month < 1 || month > 12) throw new IllegalArgumentException("Month must be between 1 and 12");
-        LocalDate start=LocalDate.of(year,month,1), end=start.withDayOfMonth(start.lengthOfMonth());
+        if (month < 1 || month > 12) throw new EmployeeValidationException("Month must be between 1 and 12");
+        LocalDate start;
+        try {
+            start = LocalDate.of(year, month, 1);
+        } catch (DateTimeException exception) {
+            throw new EmployeeValidationException("Year must be a valid calendar year");
+        }
+        LocalDate end=start.withDayOfMonth(start.lengthOfMonth());
         return (employeeId==null ? attendanceRepository.findByAttendanceDateBetweenOrderByAttendanceDateDesc(start,end) : attendanceRepository.findByEmployee_IdAndAttendanceDateBetweenOrderByAttendanceDateDesc(employeeId,start,end)).stream().map(this::map).toList();
     }
 

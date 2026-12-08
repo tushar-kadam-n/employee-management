@@ -1,2 +1,5 @@
 package com.tushar.employee_management.auth;
-public record AccountEmployeeRequest(Long employeeId) {}
+
+import jakarta.validation.constraints.Positive;
+
+public record AccountEmployeeRequest(@Positive Long employeeId) {}
