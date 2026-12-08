@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { EmployeeForm } from "../components/EmployeeForm";
 import { EmployeeTable } from "../components/EmployeeTable";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { Toast } from "../components/Toast";
+import { VerificationBadge } from "../components/VerificationBadge";
 import { useAuth } from "../contexts/AuthContext";
-import { getAccounts } from "../services/accounts";
+import { useConfirmation } from "../contexts/ConfirmationContext";
+import { createAccount, getAccounts } from "../services/accounts";
 import { getDepartments } from "../services/departments";
 import { getDesignations } from "../services/designations";
 import {
@@ -27,6 +29,7 @@ type ToastMessage = { message: string; type: "success" | "error" };
 
 export function EmployeesPage() {
   const { user } = useAuth();
+  const confirm = useConfirmation();
   const canManage = user?.role === "ADMIN" || user?.role === "HR";
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -101,7 +104,6 @@ export function EmployeesPage() {
     } catch (reason) {
       const message = getErrorMessage(reason, "Could not save employee.");
       setFormError(message);
-      setToast({ message, type: "error" });
     } finally {
       saveLocked.current = false;
       setSaving(false);
@@ -109,12 +111,7 @@ export function EmployeesPage() {
   };
 
   const remove = async (employee: Employee) => {
-    if (
-      !window.confirm(
-        `Delete ${employee.name}? Employee attendance or leave records prevent permanent deletion.`,
-      )
-    )
-      return;
+    if (!(await confirm({ title: "Delete employee", message: `Delete ${employee.name}? Employee attendance or leave records prevent permanent deletion.`, confirmLabel: "Delete employee", destructive: true }))) return;
     try {
       await deleteEmployee(employee.id);
       setToast({ message: "Employee deleted.", type: "success" });
@@ -264,6 +261,9 @@ export function EmployeeDetailPage() {
   const [account, setAccount] = useState<UserAccount | null>(null);
   const [accountLoading, setAccountLoading] = useState(false);
   const [accountError, setAccountError] = useState("");
+  const [provisioningAccount, setProvisioningAccount] = useState(false);
+  const [provisioningOpen, setProvisioningOpen] = useState(false);
+  const accountProvisionLocked = useRef(false);
   const [formOpen, setFormOpen] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -345,6 +345,28 @@ export function EmployeeDetailPage() {
       });
     } finally {
       setLoadingFormData(false);
+    }
+  };
+
+  const provisionEmployeeAccount = async () => {
+    if (!employee?.email || account || accountProvisionLocked.current) return;
+    accountProvisionLocked.current = true;
+    setProvisioningAccount(true);
+    try {
+      const created = await createAccount({
+        email: employee.email,
+        displayName: employee.name,
+        role: "EMPLOYEE",
+        employeeId: employee.id,
+      });
+      setAccount(created);
+      setProvisioningOpen(false);
+      setToast({ message: "Employee account setup invitation sent.", type: "success" });
+    } catch (reason) {
+      setToast({ message: getErrorMessage(reason, "Could not set up the employee account."), type: "error" });
+    } finally {
+      accountProvisionLocked.current = false;
+      setProvisioningAccount(false);
     }
   };
 
@@ -530,12 +552,12 @@ export function EmployeeDetailPage() {
                     value={account.enabled ? "Active" : "Disabled"}
                   />
                   <InfoField
-                    label="Email verification"
-                    value={account.emailVerified ? "Verified" : "Pending"}
+                    label="Email"
+                    value={<VerificationBadge channel="Email" verified={account.emailVerified} />}
                   />
                   <InfoField
-                    label="Mobile verification"
-                    value={account.mobileVerified ? "Verified" : "Pending"}
+                    label="Mobile"
+                    value={<VerificationBadge channel="Mobile" verified={account.mobileVerified} />}
                   />
                   <InfoField
                     label="Last sign in"
@@ -548,25 +570,15 @@ export function EmployeeDetailPage() {
                 </dl>
               ) : (
                 <div className="employee-account-message">
-                  No user account is linked to this employee.{" "}
-                  <Link to="/accounts">Set up an account</Link>
+                  No user account is linked to this employee. {employee.email ? (
+                    <button className="button button-secondary" onClick={() => setProvisioningOpen(true)}>Set up employee account</button>
+                  ) : (
+                    <span>Add an email address to the employee record before provisioning an account.</span>
+                  )}
                 </div>
               )}
             </section>
-          ) : (
-            <section className="table-card employee-info-section">
-              <div className="table-card-header">
-                <div>
-                  <h2>Account information</h2>
-                  <p>Sign-in access and verification</p>
-                </div>
-              </div>
-              <div className="employee-account-message">
-                Account and verification details are visible to administrators
-                only.
-              </div>
-            </section>
-          )}
+          ) : null}
         </div>
       </PageFrame>
       {formOpen && (
@@ -587,6 +599,22 @@ export function EmployeeDetailPage() {
             onCancel={() => setFormOpen(false)}
             onSubmit={save}
           />
+        </Modal>
+      )}
+      {provisioningOpen && employee && (
+        <Modal title="Set up employee account" onClose={() => { if (!provisioningAccount) setProvisioningOpen(false); }}>
+          <div className="employee-form">
+            <p className="form-intro">This account will be linked directly to the selected employee record.</p>
+            <dl className="employee-info-grid">
+              <InfoField label="Employee" value={employee.name} />
+              <InfoField label="Registered email" value={employee.email} />
+              <InfoField label="Role" value="EMPLOYEE" />
+            </dl>
+            <div className="form-actions">
+              <button type="button" className="button button-secondary" disabled={provisioningAccount} onClick={() => setProvisioningOpen(false)}>Cancel</button>
+              <button type="button" className="button button-primary" disabled={provisioningAccount || !employee.email} onClick={() => void provisionEmployeeAccount()}>{provisioningAccount ? "Sending invitation…" : "Send setup invitation"}</button>
+            </div>
+          </div>
         </Modal>
       )}
       {toast && (
@@ -628,7 +656,7 @@ function InfoField({
   value,
 }: {
   label: string;
-  value: string | null | undefined;
+  value: ReactNode;
 }) {
   return (
     <div>

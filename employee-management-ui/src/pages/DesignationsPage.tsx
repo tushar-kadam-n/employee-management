@@ -17,12 +17,17 @@ import type {
 import { getErrorMessage } from "../utils/errors";
 import { PageFrame } from "./PageFrame";
 import { useAuth } from "../contexts/AuthContext";
+import { useConfirmation } from "../contexts/ConfirmationContext";
+import { Pagination } from "../components/Pagination";
+import { DEFAULT_PAGE_SIZE, getPageSlice } from "../utils/pagination";
 
 export function DesignationsPage() {
   const { user } = useAuth();
+  const confirm = useConfirmation();
   const canManage = user?.role === "ADMIN" || user?.role === "HR";
   const [items, setItems] = useState<Designation[]>([]);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -57,6 +62,7 @@ export function DesignationsPage() {
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
+  const pageSlice = getPageSlice(visibleItems, page, DEFAULT_PAGE_SIZE);
   const save = async (input: DesignationInput) => {
     setSaving(true);
     try {
@@ -78,12 +84,7 @@ export function DesignationsPage() {
     }
   };
   const remove = async (item: Designation) => {
-    if (
-      !window.confirm(
-        `Delete ${item.name}? Assigned designations cannot be deleted.`,
-      )
-    )
-      return;
+    if (!(await confirm({ title: "Delete designation", message: `Delete ${item.name}? Assigned designations cannot be deleted.`, confirmLabel: "Delete designation", destructive: true }))) return;
     try {
       await deleteDesignation(item.id);
       setToast({ message: "Designation deleted.", type: "success" });
@@ -132,7 +133,10 @@ export function DesignationsPage() {
             aria-label="Search designations"
             placeholder="Search designations"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
           />
         </div>
         {error ? (
@@ -175,7 +179,7 @@ export function DesignationsPage() {
                 </tr>
               </thead>
               <tbody>
-                {visibleItems.map((item) => (
+                {pageSlice.items.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <strong>{item.name}</strong>
@@ -215,6 +219,17 @@ export function DesignationsPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && !error && visibleItems.length > 0 && (
+          <Pagination
+            page={pageSlice.page}
+            totalPages={pageSlice.totalPages}
+            firstItem={pageSlice.firstItem}
+            lastItem={pageSlice.lastItem}
+            totalItems={visibleItems.length}
+            itemLabel="designations"
+            onPageChange={setPage}
+          />
         )}
       </section>
       {open && (

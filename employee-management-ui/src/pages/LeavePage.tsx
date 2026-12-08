@@ -27,6 +27,9 @@ import { PageFrame } from "./PageFrame";
 import { Toast } from "../components/Toast";
 import { Modal } from "../components/Modal";
 import { useAuth } from "../contexts/AuthContext";
+import { Pagination } from "../components/Pagination";
+import { DEFAULT_PAGE_SIZE, getPageSlice } from "../utils/pagination";
+import { useConfirmation } from "../contexts/ConfirmationContext";
 
 type LeaveInput = {
   employeeId: number;
@@ -59,6 +62,7 @@ function labelStatus(status: LeaveStatus) {
 
 export function LeavePage() {
   const { user } = useAuth();
+  const confirm = useConfirmation();
   const canReview =
     user?.role === "ADMIN" || user?.role === "HR" || user?.role === "MANAGER";
   const canChooseApplicant = user?.role === "ADMIN" || user?.role === "HR";
@@ -66,6 +70,7 @@ export function LeavePage() {
   const [types, setTypes] = useState<LeaveType[]>([]);
   const [requests, setRequests] = useState<LeaveRequest[]>([]);
   const [balances, setBalances] = useState<LeaveBalance[]>([]);
+  const [balanceYear, setBalanceYear] = useState(() => new Date().getFullYear());
   const [employeeId, setEmployeeId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -78,6 +83,7 @@ export function LeavePage() {
   const processingLocked = useRef(false);
   const [rejecting, setRejecting] = useState<LeaveRequest | null>(null);
   const [statusFilter, setStatusFilter] = useState<"ALL" | LeaveStatus>("ALL");
+  const [page, setPage] = useState(1);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -126,9 +132,10 @@ export function LeavePage() {
       return;
     }
     let active = true;
+    setBalances([]);
     setBalanceLoading(true);
     setBalanceError("");
-    getLeaveBalances(Number(employeeId), new Date().getFullYear())
+    getLeaveBalances(Number(employeeId), balanceYear)
       .then((result) => {
         if (active) setBalances(result);
       })
@@ -146,7 +153,7 @@ export function LeavePage() {
     return () => {
       active = false;
     };
-  }, [employeeId]);
+  }, [employeeId, balanceYear]);
 
   const filteredRequests = useMemo(
     () =>
@@ -159,6 +166,8 @@ export function LeavePage() {
       }),
     [requests, statusFilter, fromDate, toDate],
   );
+  const pageSlice = getPageSlice(filteredRequests, page, DEFAULT_PAGE_SIZE);
+  useEffect(() => setPage(1), [statusFilter, fromDate, toDate]);
   const invalidDateRange = Boolean(fromDate && toDate && fromDate > toDate);
   const selectedEmployee = employees.find(
     (employee) => String(employee.id) === employeeId,
@@ -175,10 +184,6 @@ export function LeavePage() {
     } catch (reason) {
       const message = getErrorMessage(reason, "Could not apply for leave.");
       setApplicationError(message);
-      setToast({
-        message,
-        type: "error",
-      });
       return false;
     } finally {
       setSavingApplication(false);
@@ -207,7 +212,7 @@ export function LeavePage() {
           setBalances(
             await getLeaveBalances(
               request.employeeId,
-              new Date().getFullYear(),
+              balanceYear,
             ),
           );
           setBalanceError("");
@@ -233,17 +238,12 @@ export function LeavePage() {
   };
 
   const approve = async (request: LeaveRequest) => {
-    if (
-      !window.confirm(
-        `Approve ${request.employeeName}'s ${request.leaveType} request?`,
-      )
-    )
-      return;
+    if (!(await confirm({ title: "Approve leave request", message: `Approve ${request.employeeName}'s ${request.leaveType} request?`, confirmLabel: "Approve" }))) return;
     await review(request, "APPROVED");
   };
 
   const cancel = async (request: LeaveRequest) => {
-    if (!window.confirm("Cancel this pending leave request?")) return;
+    if (!(await confirm({ title: "Cancel leave request", message: "Cancel this pending leave request?", confirmLabel: "Cancel request", destructive: true }))) return;
     if (processingLocked.current) return;
     processingLocked.current = true;
     setProcessingId(request.id);
@@ -306,7 +306,7 @@ export function LeavePage() {
             <h2>Leave balances</h2>
             <p>
               {user?.role === "EMPLOYEE"
-                ? `Your available days for ${new Date().getFullYear()}.`
+                ? `Your available days for ${balanceYear}.`
                 : `Backend balances for ${selectedEmployee?.name ?? "the selected employee"}.`}
             </p>
           </div>
@@ -335,7 +335,7 @@ export function LeavePage() {
         ) : balanceLoading ? (
           <div className="leave-balance-message" role="status">
             <span className="spinner" />
-            Loading current-year balances…
+            Loading {balanceYear} balances…
           </div>
         ) : balances.length === 0 ? (
           <div className="leave-balance-message">
@@ -372,7 +372,14 @@ export function LeavePage() {
             saving={savingApplication}
             currentEmployeeId={user?.employeeId ?? null}
             canChooseEmployee={canChooseApplicant}
+            selectedEmployeeId={employeeId}
+            onEmployeeChange={setEmployeeId}
             serverError={applicationError}
+            balanceError={balanceError}
+            balances={balances}
+            balancesLoading={balanceLoading}
+            balancesYear={balanceYear}
+            onBalanceYearChange={setBalanceYear}
             onClearServerError={() => setApplicationError("")}
             onSubmit={submitApplication}
           />
@@ -441,6 +448,7 @@ export function LeavePage() {
             <input
               type="date"
               value={fromDate}
+              max={toDate || undefined}
               onChange={(event) => setFromDate(event.target.value)}
             />
           </label>
@@ -449,6 +457,7 @@ export function LeavePage() {
             <input
               type="date"
               value={toDate}
+              min={fromDate || undefined}
               onChange={(event) => setToDate(event.target.value)}
             />
           </label>
@@ -459,6 +468,7 @@ export function LeavePage() {
                 setStatusFilter("ALL");
                 setFromDate("");
                 setToDate("");
+                setPage(1);
               }}
             >
               Clear filters
@@ -504,7 +514,7 @@ export function LeavePage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredRequests.map((request) => {
+                {pageSlice.items.map((request) => {
                   const canDecide =
                     request.status === "PENDING" &&
                     canReview &&
@@ -591,6 +601,9 @@ export function LeavePage() {
             </table>
           </div>
         )}
+        {!invalidDateRange && !requestError && filteredRequests.length > 0 && (
+          <Pagination {...pageSlice} totalItems={filteredRequests.length} itemLabel="leave requests" onPageChange={setPage} />
+        )}
       </section>
 
       {rejecting && (
@@ -619,7 +632,14 @@ function LeaveApplicationForm({
   saving,
   currentEmployeeId,
   canChooseEmployee,
+  selectedEmployeeId,
+  onEmployeeChange,
   serverError,
+  balanceError,
+  balances,
+  balancesLoading,
+  balancesYear,
+  onBalanceYearChange,
   onClearServerError,
   onSubmit,
 }: {
@@ -628,13 +648,18 @@ function LeaveApplicationForm({
   saving: boolean;
   currentEmployeeId: number | null;
   canChooseEmployee: boolean;
+  selectedEmployeeId: string;
+  onEmployeeChange: (employeeId: string) => void;
   serverError: string;
+  balanceError: string;
+  balances: LeaveBalance[];
+  balancesLoading: boolean;
+  balancesYear: number;
+  onBalanceYearChange: (year: number) => void;
   onClearServerError: () => void;
   onSubmit: (input: LeaveInput) => Promise<boolean>;
 }) {
-  const [employeeId, setEmployeeId] = useState(
-    currentEmployeeId ? String(currentEmployeeId) : "",
-  );
+  const employeeId = selectedEmployeeId;
   const [typeId, setTypeId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -647,32 +672,40 @@ function LeaveApplicationForm({
     (employee) => String(employee.id) === employeeId,
   );
   const dateRangeInvalid = Boolean(startDate && endDate && endDate < startDate);
+  const selectedBalance = balances.find(
+    (balance) => balance.leaveTypeId === Number(typeId) && balance.leaveYear === balancesYear,
+  );
+  const requestedDays = startDate && endDate && !dateRangeInvalid
+    ? Math.floor((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / 86400000) + 1
+    : 0;
+  const exceedsBalance = Boolean(selectedBalance && requestedDays > selectedBalance.remaining);
 
   useEffect(() => {
-    if (!employeeId && employees.length && canChooseEmployee)
-      setEmployeeId(String(employees[0].id));
-    if (!employeeId && currentEmployeeId)
-      setEmployeeId(String(currentEmployeeId));
     if (!typeId && types.length) setTypeId(String(types[0].id));
-  }, [
-    employeeId,
-    employees,
-    typeId,
-    types,
-    currentEmployeeId,
-    canChooseEmployee,
-  ]);
+  }, [typeId, types]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving || submitting || submitLocked.current) return;
     setError("");
+    if (startDate && startDate < today) {
+      setError("The start date cannot be in the past.");
+      return;
+    }
     if (dateRangeInvalid) {
       setError("The end date must be on or after the start date.");
       return;
     }
     if (!employeeId || !typeId || !startDate || !endDate || !reason.trim()) {
       setError("Complete all required fields before submitting.");
+      return;
+    }
+    if (requestedDays < 1) {
+      setError("Leave duration must be at least one day.");
+      return;
+    }
+    if (exceedsBalance && selectedBalance) {
+      setError(`Insufficient leave balance. Available: ${selectedBalance.remaining} days. Requested: ${requestedDays} days.`);
       return;
     }
     submitLocked.current = true;
@@ -714,7 +747,7 @@ function LeaveApplicationForm({
           <select
             required
             value={employeeId}
-            onChange={(event) => setEmployeeId(event.target.value)}
+            onChange={(event) => onEmployeeChange(event.target.value)}
           >
             <option value="">Select employee</option>
             {employees.map((employee) => (
@@ -764,7 +797,11 @@ function LeaveApplicationForm({
             min={today}
             value={startDate}
             aria-invalid={dateRangeInvalid}
-            onChange={(event) => setStartDate(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value;
+              setStartDate(value);
+              if (value) onBalanceYearChange(Number(value.slice(0, 4)));
+            }}
           />
         </label>
         <label>
@@ -779,6 +816,20 @@ function LeaveApplicationForm({
           />
         </label>
       </div>
+      {selectedBalance && (
+        <div className={`leave-balance-estimate ${exceedsBalance ? "is-invalid" : ""}`} role="status" aria-live="polite">
+          {balancesLoading ? <span>Refreshing balance…</span> : <>
+            <span>Available: <strong>{selectedBalance.remaining} days</strong></span>
+            {requestedDays > 0 && <><span>Requested: <strong>{requestedDays} {requestedDays === 1 ? "day" : "days"}</strong></span><span>Remaining: <strong>{selectedBalance.remaining - requestedDays} days</strong></span></>}
+          </>}
+        </div>
+      )}
+      {balanceError && (
+        <div className="employee-form-server-error" role="alert">
+          Unable to verify the available leave balance. Refresh balances before
+          submitting this request.
+        </div>
+      )}
       <label>
         Reason <span className="required-mark">*</span>
         <textarea
@@ -806,6 +857,10 @@ function LeaveApplicationForm({
           saving ||
           submitting ||
           cannotApplyForSelf ||
+          balancesLoading ||
+          Boolean(balanceError) ||
+          !selectedBalance ||
+          exceedsBalance ||
           !employees.length ||
           !types.length
         }

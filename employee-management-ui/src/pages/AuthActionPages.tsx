@@ -9,6 +9,7 @@ import {
 } from "../services/auth";
 import { getErrorMessage } from "../utils/errors";
 import { EmailField } from "../components/EmailField";
+import { VerificationBadge } from "../components/VerificationBadge";
 import { emailValidationError } from "../utils/email";
 
 function AuthCard({ title, children }: { title: string; children: ReactNode }) {
@@ -312,12 +313,16 @@ export function VerifyEmailPage() {
   return (
     <AuthCard title="Email verification">
       {token ? (
-        <p
-          role={error ? "alert" : "status"}
-          className={error ? "login-error" : "success-message"}
-        >
-          {error || message || "Verifying your email…"}
-        </p>
+        error ? (
+          <p role="alert" className="login-error">{error}</p>
+        ) : message ? (
+          <div className="auth-verification-result" role="status">
+            <VerificationBadge channel="Email" verified />
+            <p className="success-message">{message}</p>
+          </div>
+        ) : (
+          <p role="status" className="login-subtitle">Verifying your email…</p>
+        )
       ) : (
         <>
           <p className="login-subtitle">

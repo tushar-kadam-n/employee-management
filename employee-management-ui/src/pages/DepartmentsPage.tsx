@@ -14,12 +14,17 @@ import type { Department, DepartmentInput } from "../types/modules";
 import { getErrorMessage } from "../utils/errors";
 import { PageFrame } from "./PageFrame";
 import { useAuth } from "../contexts/AuthContext";
+import { useConfirmation } from "../contexts/ConfirmationContext";
+import { Pagination } from "../components/Pagination";
+import { DEFAULT_PAGE_SIZE, getPageSlice } from "../utils/pagination";
 
 export function DepartmentsPage() {
   const { user } = useAuth();
+  const confirm = useConfirmation();
   const canManage = user?.role === "ADMIN" || user?.role === "HR";
   const [items, setItems] = useState<Department[]>([]);
   const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -54,6 +59,7 @@ export function DepartmentsPage() {
       .toLowerCase()
       .includes(query.toLowerCase()),
   );
+  const pageSlice = getPageSlice(visibleItems, page, DEFAULT_PAGE_SIZE);
   const save = async (input: DepartmentInput) => {
     setSaving(true);
     try {
@@ -75,12 +81,7 @@ export function DepartmentsPage() {
     }
   };
   const remove = async (item: Department) => {
-    if (
-      !window.confirm(
-        `Delete ${item.name}? Departments with employees cannot be deleted.`,
-      )
-    )
-      return;
+    if (!(await confirm({ title: "Delete department", message: `Delete ${item.name}? Departments with employees cannot be deleted.`, confirmLabel: "Delete department", destructive: true }))) return;
     try {
       await deleteDepartment(item.id);
       setToast({ message: "Department deleted.", type: "success" });
@@ -129,7 +130,10 @@ export function DepartmentsPage() {
             aria-label="Search departments"
             placeholder="Search departments"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
           />
         </div>
         {error ? (
@@ -173,7 +177,7 @@ export function DepartmentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {visibleItems.map((item) => (
+                {pageSlice.items.map((item) => (
                   <tr key={item.id}>
                     <td>
                       <strong>{item.name}</strong>
@@ -211,6 +215,17 @@ export function DepartmentsPage() {
               </tbody>
             </table>
           </div>
+        )}
+        {!loading && !error && visibleItems.length > 0 && (
+          <Pagination
+            page={pageSlice.page}
+            totalPages={pageSlice.totalPages}
+            firstItem={pageSlice.firstItem}
+            lastItem={pageSlice.lastItem}
+            totalItems={visibleItems.length}
+            itemLabel="departments"
+            onPageChange={setPage}
+          />
         )}
       </section>
       {open && (

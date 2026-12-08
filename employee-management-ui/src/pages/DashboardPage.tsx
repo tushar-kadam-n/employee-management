@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { VerificationBadge } from "../components/VerificationBadge";
 import { useAuth } from "../contexts/AuthContext";
 import { getMonthlyAttendance } from "../services/attendance";
 import {
@@ -436,12 +437,8 @@ function EmployeeDashboard({
         />
       </div>
       <section className="table-card dashboard-verification">
-        <span>
-          Email: {emailVerified ? "Verified" : "Verification pending"}
-        </span>
-        <span>
-          Mobile: {mobileVerified ? "Verified" : "Verification pending"}
-        </span>
+        <VerificationBadge channel="Email" verified={emailVerified} />
+        <VerificationBadge channel="Mobile" verified={mobileVerified} />
         <Link className="text-link" to="/profile">
           Review profile
         </Link>

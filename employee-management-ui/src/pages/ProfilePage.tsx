@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { PageFrame } from "./PageFrame";
 import { Icon } from "../components/Icon";
 import { useAuth } from "../contexts/AuthContext";
@@ -13,6 +13,7 @@ import {
 } from "../services/auth";
 import { getErrorMessage } from "../utils/errors";
 import { Toast } from "../components/Toast";
+import { VerificationBadge } from "../components/VerificationBadge";
 import type { CurrentUser } from "../types/auth";
 
 export function ProfilePage() {
@@ -88,7 +89,7 @@ export function ProfilePage() {
     }
   };
 
-  const fields: [string, string][] = [
+  const fields: [string, ReactNode][] = [
     ["First name", profile?.firstName ?? "—"],
     ["Last name", profile?.lastName ?? "—"],
     ["Date of birth", profile?.dateOfBirth ?? "—"],
@@ -103,14 +104,8 @@ export function ProfilePage() {
     ["Reporting manager", profile?.reportingManagerName ?? "Not assigned"],
     ["Role", profile?.role ?? "—"],
     ["Account status", profile?.enabled ? "Active" : "Disabled"],
-    [
-      "Email verification",
-      profile?.emailVerified ? "Verified" : "Not verified",
-    ],
-    [
-      "Mobile verification",
-      profile?.mobileVerified ? "Verified" : "Not verified",
-    ],
+    ["Email", <VerificationBadge channel="Email" verified={Boolean(profile?.emailVerified)} />],
+    ["Mobile", <VerificationBadge channel="Mobile" verified={Boolean(profile?.mobileVerified)} />],
     [
       "Last login",
       profile?.lastLoginAt

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { PageFrame } from "./PageFrame";
 import { Toast } from "../components/Toast";
+import { VerificationBadge } from "../components/VerificationBadge";
 import { useAuth } from "../contexts/AuthContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { changePassword } from "../services/auth";
@@ -94,14 +95,10 @@ export function SettingsPage() {
               >
                 <option value="light">Light</option>
                 <option value="dark">Dark</option>
-                <option value="midnight">Midnight</option>
-                <option value="forest">Forest</option>
-                <option value="system">System default</option>
               </select>
             </label>
             <p className="settings-help">
-              Your selection is saved locally. System default follows your
-              operating system appearance.
+              Your selection is saved locally on this device.
             </p>
           </div>
         </section>
@@ -119,10 +116,10 @@ export function SettingsPage() {
             <strong>{user?.role}</strong>
             <span>Status</span>
             <strong>{user?.enabled ? "Active" : "Disabled"}</strong>
-            <span>Email verification</span>
-            <strong>{user?.emailVerified ? "Verified" : "Pending"}</strong>
-            <span>Mobile verification</span>
-            <strong>{user?.mobileVerified ? "Verified" : "Pending"}</strong>
+            <span>Email</span>
+            <VerificationBadge channel="Email" verified={Boolean(user?.emailVerified)} />
+            <span>Mobile</span>
+            <VerificationBadge channel="Mobile" verified={Boolean(user?.mobileVerified)} />
           </div>
           <form
             className="employee-form password-form"

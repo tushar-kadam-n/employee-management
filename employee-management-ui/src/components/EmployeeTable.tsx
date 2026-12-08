@@ -4,6 +4,10 @@ import type { Employee } from "../types/employee";
 import { filterEmployees, paginateEmployees } from "../utils/filterEmployees";
 import { Link } from "react-router-dom";
 import type { Department, Designation } from "../types/modules";
+import { Pagination } from "./Pagination";
+import { SearchInput } from "./SearchInput";
+import { SortableHeader, type SortDirection } from "./SortableHeader";
+import { sortEmployees, type EmployeeSortKey } from "../utils/sortEmployees";
 
 interface Props {
   employees: Employee[];
@@ -32,7 +36,8 @@ export function EmployeeTable({
   const [department, setDepartment] = useState("all");
   const [designation, setDesignation] = useState("all");
   const [status, setStatus] = useState("all");
-  const [sort, setSort] = useState("name-asc");
+  const [sortKey, setSortKey] = useState<EmployeeSortKey | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
   const [page, setPage] = useState(1);
   const departments = useMemo(() => {
     const names = departmentCatalog.length
@@ -48,43 +53,34 @@ export function EmployeeTable({
           .filter((value): value is string => Boolean(value));
     return [...new Set(names)].sort((a, b) => a.localeCompare(b));
   }, [designationCatalog, employees]);
-  const filteredEmployees = useMemo(
-    () =>
-      filterEmployees(employees, search, department)
-        .filter(
-          (employee) =>
-            (designation === "all" || employee.designation === designation) &&
-            (status === "all" || employee.employmentStatus === status),
-        )
-        .sort((a, b) => {
-          const [field, direction] = sort.split("-");
-          if (field === "id")
-            return (a.id - b.id) * (direction === "desc" ? -1 : 1);
-          const left =
-            field === "dateOfJoining"
-              ? (a.dateOfJoining ?? "")
-              : field === "department"
-                ? a.department
-                : field === "designation"
-                  ? (a.designation ?? "")
-                  : a.name;
-          const right =
-            field === "dateOfJoining"
-              ? (b.dateOfJoining ?? "")
-              : field === "department"
-                ? b.department
-                : field === "designation"
-                  ? (b.designation ?? "")
-                  : b.name;
-          return (
-            left.localeCompare(right, undefined, {
-              sensitivity: "base",
-              numeric: true,
-            }) * (direction === "desc" ? -1 : 1)
-          );
-        }),
-    [employees, search, department, designation, status, sort],
-  );
+  const changeSort = (nextKey: EmployeeSortKey) => {
+    if (nextKey === sortKey) {
+      setSortDirection((current) =>
+        current === "asc" ? "desc" : "asc",
+      );
+    } else {
+      setSortKey(nextKey);
+      setSortDirection("asc");
+    }
+    setPage(1);
+  };
+
+  const filteredEmployees = useMemo(() => {
+    const filtered = filterEmployees(employees, search, department).filter(
+      (employee) =>
+        (designation === "all" || employee.designation === designation) &&
+        (status === "all" || employee.employmentStatus === status),
+    );
+    return sortEmployees(filtered, sortKey ?? "name", sortDirection);
+  }, [
+    employees,
+    search,
+    department,
+    designation,
+    status,
+    sortKey,
+    sortDirection,
+  ]);
   const pagination = useMemo(
     () => paginateEmployees(filteredEmployees, page, pageSize),
     [filteredEmployees, page],
@@ -123,19 +119,15 @@ export function EmployeeTable({
   return (
     <>
       <div className="employee-filters" aria-label="Employee directory filters">
-        <label className="search-control">
-          <Icon name="search" />
-          <span className="sr-only">Search by employee name, email or ID</span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder="Search name, email or ID…"
-          />
-        </label>
+        <SearchInput
+          label="Search by employee name, email or ID"
+          placeholder="Search name, email or ID…"
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+        />
         <label className="department-control">
           <span className="sr-only">Filter by department</span>
           <select
@@ -182,25 +174,6 @@ export function EmployeeTable({
             <option value="INACTIVE">Inactive</option>
           </select>
         </label>
-        <label className="department-control sort-control">
-          <span className="sr-only">Sort employees</span>
-          <select
-            value={sort}
-            onChange={(event) => {
-              setSort(event.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="name-asc">Name A–Z</option>
-            <option value="name-desc">Name Z–A</option>
-            <option value="department-asc">Department A–Z</option>
-            <option value="designation-asc">Designation A–Z</option>
-            <option value="dateOfJoining-desc">Newest joined</option>
-            <option value="dateOfJoining-asc">Oldest joined</option>
-            <option value="id-asc">Employee ID, low to high</option>
-            <option value="id-desc">Employee ID, high to low</option>
-          </select>
-        </label>
       </div>
       {employees.length === 0 ? (
         <div className="state-panel empty-state">
@@ -243,11 +216,55 @@ export function EmployeeTable({
           <table className="employee-table">
             <thead>
               <tr>
-                <th>EMPLOYEE</th>
-                <th>DEPARTMENT</th>
-                <th>DESIGNATION</th>
-                <th>STATUS</th>
-                <th>JOINED</th>
+                <SortableHeader
+                  label="Employee name"
+                  sortKey="name"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Employee ID"
+                  sortKey="id"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Email"
+                  sortKey="email"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Department"
+                  sortKey="department"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Designation"
+                  sortKey="designation"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Employment status"
+                  sortKey="employmentStatus"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
+                <SortableHeader
+                  label="Joining date"
+                  sortKey="dateOfJoining"
+                  activeKey={sortKey}
+                  direction={sortDirection}
+                  onSort={changeSort}
+                />
                 {canManage && (
                   <th>
                     <span className="sr-only">Actions</span>
@@ -258,7 +275,7 @@ export function EmployeeTable({
             <tbody>
               {pagination.items.map((employee, index) => (
                 <tr key={employee.id}>
-                  <td className="employee-name-cell">
+                  <td className="employee-name-cell" data-label="Employee name">
                     <div className="employee-cell">
                       <span
                         className={`avatar employee-avatar avatar-color-${index % 5}`}
@@ -277,11 +294,20 @@ export function EmployeeTable({
                         >
                           {employee.name}
                         </Link>
-                        <small className="employee-email">
-                          {employee.email || `Employee #${employee.id}`}
-                        </small>
                       </span>
                     </div>
+                  </td>
+                  <td
+                    className="employee-data-cell employee-id-cell"
+                    data-label="Employee ID"
+                  >
+                    {employee.id}
+                  </td>
+                  <td
+                    className="employee-data-cell employee-email-cell"
+                    data-label="Email"
+                  >
+                    {employee.email || "—"}
                   </td>
                   <td className="employee-data-cell" data-label="Department">
                     <span className="department-tag">
@@ -291,7 +317,7 @@ export function EmployeeTable({
                   <td className="employee-data-cell" data-label="Designation">
                     {employee.designation || "—"}
                   </td>
-                  <td className="employee-data-cell" data-label="Status">
+                  <td className="employee-data-cell" data-label="Employment status">
                     <span
                       className={`status-pill status-${employee.employmentStatus.toLowerCase()}`}
                     >
@@ -300,7 +326,7 @@ export function EmployeeTable({
                         : "Inactive"}
                     </span>
                   </td>
-                  <td className="employee-data-cell" data-label="Joined">
+                  <td className="employee-data-cell" data-label="Joining date">
                     {employee.dateOfJoining || "—"}
                   </td>
                   {canManage && (
@@ -350,42 +376,15 @@ export function EmployeeTable({
         </div>
       )}
       {filteredEmployees.length > 0 && (
-        <div
-          className="pagination-bar"
-          role="navigation"
-          aria-label="Employee pagination"
-        >
-          <span className="pagination-summary">
-            Showing{" "}
-            <strong>
-              {pagination.firstItem}–{pagination.lastItem}
-            </strong>{" "}
-            of <strong>{pagination.totalItems}</strong> employees
-          </span>
-          <div className="pagination-controls">
-            <button
-              className="pagination-button"
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              disabled={pagination.currentPage === 1}
-            >
-              Previous
-            </button>
-            <span className="page-indicator">
-              Page {pagination.currentPage} of {pagination.totalPages}
-            </span>
-            <button
-              className="pagination-button"
-              onClick={() =>
-                setPage((current) =>
-                  Math.min(pagination.totalPages, current + 1),
-                )
-              }
-              disabled={pagination.currentPage >= pagination.totalPages}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <Pagination
+          page={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          firstItem={pagination.firstItem}
+          lastItem={pagination.lastItem}
+          totalItems={pagination.totalItems}
+          itemLabel="employees"
+          onPageChange={setPage}
+        />
       )}
     </>
   );

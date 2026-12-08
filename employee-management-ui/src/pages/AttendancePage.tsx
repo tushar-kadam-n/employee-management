@@ -17,6 +17,8 @@ import { getErrorMessage } from "../utils/errors";
 import { PageFrame } from "./PageFrame";
 import { Toast } from "../components/Toast";
 import { useAuth } from "../contexts/AuthContext";
+import { Pagination } from "../components/Pagination";
+import { DEFAULT_PAGE_SIZE, getPageSlice } from "../utils/pagination";
 
 type DayStatus = AttendanceStatus | "LEAVE" | "WEEKEND" | "NO_RECORD";
 type CalendarCell = { date: string | null; day: number | null };
@@ -129,6 +131,7 @@ export function AttendancePage() {
     const date = new Date();
     return new Date(date.getFullYear(), date.getMonth(), 1);
   });
+  const [yearDraft, setYearDraft] = useState(() => String(new Date().getFullYear()));
   const [selectedDate, setSelectedDate] = useState(today);
   const [recordStatus, setRecordStatus] = useState<"ALL" | AttendanceStatus>(
     "ALL",
@@ -240,6 +243,18 @@ export function AttendancePage() {
 
   const changeMonth = (amount: number) => {
     const next = shiftMonth(month, amount);
+    setMonth(next);
+    setSelectedDate(formatDate(next));
+  };
+
+  useEffect(() => setYearDraft(String(month.getFullYear())), [month]);
+  const applyYear = () => {
+    const year = Number(yearDraft);
+    if (!Number.isInteger(year) || year < 1000 || year > 9999) {
+      setYearDraft(String(month.getFullYear()));
+      return;
+    }
+    const next = new Date(year, month.getMonth(), 1);
     setMonth(next);
     setSelectedDate(formatDate(next));
   };
@@ -397,6 +412,10 @@ export function AttendancePage() {
       ) : allScope ? (
         <AttendanceScopeHeader
           monthLabel={monthLabel}
+          year={month.getFullYear()}
+          yearDraft={yearDraft}
+          onYearDraftChange={setYearDraft}
+          onYearCommit={applyYear}
           isCurrentMonth={isCurrentMonth}
           onPrevious={() => changeMonth(-1)}
           onNext={() => changeMonth(1)}
@@ -423,6 +442,19 @@ export function AttendancePage() {
                 <p>{selectedEmployee?.name ?? "Select an employee"}</p>
               </div>
               <div className="calendar-navigation">
+                <label className="attendance-year-control">
+                  <span className="sr-only">Attendance year</span>
+                  <input
+                    aria-label="Attendance year"
+                    type="number"
+                    min={1000}
+                    max={9999}
+                    value={yearDraft}
+                    onChange={(event) => setYearDraft(event.target.value)}
+                    onBlur={applyYear}
+                    onKeyDown={(event) => { if (event.key === "Enter") applyYear(); }}
+                  />
+                </label>
                 <button
                   type="button"
                   aria-label="Previous month"
@@ -654,6 +686,10 @@ export function AttendancePage() {
 
 function AttendanceScopeHeader({
   monthLabel,
+  year,
+  yearDraft,
+  onYearDraftChange,
+  onYearCommit,
   isCurrentMonth,
   onPrevious,
   onNext,
@@ -661,6 +697,10 @@ function AttendanceScopeHeader({
   description,
 }: {
   monthLabel: string;
+  year: number;
+  yearDraft: string;
+  onYearDraftChange: (year: string) => void;
+  onYearCommit: () => void;
   isCurrentMonth: boolean;
   onPrevious: () => void;
   onNext: () => void;
@@ -675,6 +715,20 @@ function AttendanceScopeHeader({
         <p>{description}</p>
       </div>
       <div className="calendar-navigation">
+        <label className="attendance-year-control">
+          <span className="sr-only">Attendance year</span>
+          <input
+            aria-label="Attendance year"
+            type="number"
+            min={1000}
+            max={9999}
+            value={yearDraft}
+            placeholder={String(year)}
+            onChange={(event) => onYearDraftChange(event.target.value)}
+            onBlur={onYearCommit}
+            onKeyDown={(event) => { if (event.key === "Enter") onYearCommit(); }}
+          />
+        </label>
         <button type="button" aria-label="Previous month" onClick={onPrevious}>
           ‹
         </button>
@@ -710,6 +764,9 @@ function AttendanceRecords({
   onSelectDate?: (value: string) => void;
   showEmployee: boolean;
 }) {
+  const [page, setPage] = useState(1);
+  const pageSlice = getPageSlice(records, page, DEFAULT_PAGE_SIZE);
+  useEffect(() => setPage(1), [records, status]);
   return (
     <section className="table-card attendance-records-card">
       <div className="table-card-header attendance-records-header">
@@ -760,7 +817,7 @@ function AttendanceRecords({
               </tr>
             </thead>
             <tbody>
-              {records.map((record) => (
+              {pageSlice.items.map((record) => (
                 <tr key={record.id}>
                   {showEmployee && (
                     <td data-label="Employee">{record.employeeName}</td>
@@ -810,6 +867,9 @@ function AttendanceRecords({
             </tbody>
           </table>
         </div>
+      )}
+      {records.length > 0 && (
+        <Pagination {...pageSlice} totalItems={records.length} itemLabel="attendance records" onPageChange={setPage} />
       )}
     </section>
   );
