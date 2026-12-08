@@ -128,7 +128,10 @@ export function ResetPasswordPage() {
       ) : (
         <form className="login-form" onSubmit={(event) => void submit(event)}>
           <label>
-            New password
+            New password{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
             <input
               required
               minLength={12}
@@ -140,7 +143,10 @@ export function ResetPasswordPage() {
             />
           </label>
           <label>
-            Confirm password
+            Confirm password{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
             <input
               required
               minLength={12}
@@ -210,7 +216,10 @@ export function SetupAccountPage() {
       ) : (
         <form className="login-form" onSubmit={(event) => void submit(event)}>
           <label>
-            New password
+            New password{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
             <input
               required
               minLength={12}
@@ -222,7 +231,10 @@ export function SetupAccountPage() {
             />
           </label>
           <label>
-            Confirm password
+            Confirm password{" "}
+            <span className="required-mark" aria-hidden="true">
+              *
+            </span>
             <input
               required
               minLength={12}
