@@ -1,0 +1,1672 @@
+/* Shared visual tokens. Page styles remain responsible for layout. */
+:root {
+  color-scheme: light;
+  --font-family-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-sidebar: var(--surface);
+  --surface-topbar: var(--surface);
+  --surface-card: var(--surface);
+  --surface-modal: var(--surface);
+  --surface-table: var(--surface);
+  --surface-dropdown: var(--surface-raised);
+  --surface-muted: #f7f9fc;
+  --surface-input: #ffffff;
+  --surface-table-row: var(--surface);
+  --surface-table-head: #f4f6f9;
+  --surface-row-hover: #f7f9fc;
+  --surface-selected: #eaf0ff;
+  --text-primary: #202a38;
+  --text-secondary: #48566a;
+  --text-muted: #657286;
+  --text-placeholder: #667085;
+  --text-disabled: #596579;
+  --border-default: #d9dfe8;
+  --border-subtle: #e7ebf1;
+  --border-strong: #abb6c5;
+  --border-focus: #456be0;
+  --focus-ring: rgb(69 107 224 / 22%);
+  --brand: #355fcf;
+  --brand-hover: #294eaf;
+  --brand-on-action: #ffffff;
+  --brand-soft: #eaf0ff;
+  --brand-on-soft: #29499c;
+  --secondary-bg: #ffffff;
+  --secondary-hover: #f1f4f8;
+  --danger: #b83b42;
+  --danger-soft: #fff0f0;
+  --danger-action: #b83b42;
+  --danger-on-action: #ffffff;
+  --success: #176b4d;
+  --success-soft: #e8f6ef;
+  --success-action: #176b4d;
+  --success-on-action: #ffffff;
+  --warning: #865d10;
+  --warning-soft: #fff5dc;
+  --info: #2458a6;
+  --info-soft: #eaf3ff;
+  --status-neutral: #586579;
+  --status-neutral-soft: #edf1f5;
+  --modal-scrim: rgb(15 23 42 / 58%);
+  --shadow-card: 0 2px 9px rgb(24 39 62 / 5%);
+  --shadow-overlay: 0 18px 60px rgb(12 20 34 / 24%);
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-shell: 20px;
+  --control-height: 40px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --font-xs: 0.75rem;
+  --font-sm: 0.8125rem;
+  --font-body: 0.875rem;
+  --font-lg: 1rem;
+  --font-xl: 1.25rem;
+  --font-title: 1.625rem;
+  --font-display: clamp(1.75rem, 3.5vw, 2.5rem);
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --line-tight: 1.25;
+  --line-normal: 1.5;
+  --line-relaxed: 1.65;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #111923;
+  --surface: #1b2532;
+  --surface-raised: #202c3b;
+  --surface-muted: #202b39;
+  --surface-input: #151f2b;
+  --surface-table-head: #222e3c;
+  --surface-row-hover: #202c3b;
+  --surface-selected: #293b5e;
+  --text-primary: #e8edf4;
+  --text-secondary: #c3cdda;
+  --text-muted: #a5b1c0;
+  --text-placeholder: #9ba8b8;
+  --text-disabled: #8996a5;
+  --border-default: #3a485a;
+  --border-subtle: #303d4c;
+  --border-strong: #59697d;
+  --border-focus: #91aaff;
+  --focus-ring: rgb(145 170 255 / 30%);
+  --brand: #91aaff;
+  --brand-hover: #abc0ff;
+  --brand-on-action: #101827;
+  --brand-soft: #293b5e;
+  --brand-on-soft: #c2d0ff;
+  --secondary-bg: #253242;
+  --secondary-hover: #2d3c4e;
+  --danger: #ffaaa8;
+  --danger-soft: #462d32;
+  --danger-action: #ffaaa8;
+  --danger-on-action: #231315;
+  --success: #8de0b8;
+  --success-soft: #203e35;
+  --success-action: #8de0b8;
+  --success-on-action: #102219;
+  --warning: #f0cc7b;
+  --warning-soft: #433923;
+  --info: #9dc8ff;
+  --info-soft: #243954;
+  --status-neutral: #c0cad6;
+  --status-neutral-soft: #303d4c;
+  --modal-scrim: rgb(2 6 14 / 72%);
+  --shadow-card: 0 3px 12px rgb(0 0 0 / 14%);
+  --shadow-overlay: 0 20px 64px rgb(0 0 0 / 48%);
+}
+
+:root[data-theme] {
+  color: var(--text-primary);
+  background-color: var(--app-bg);
+  font-size: 16px;
+  font-family: var(--font-family-sans);
+}
+
+:root[data-theme] body {
+  color: var(--text-primary);
+  font-size: var(--font-body);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] .page-heading h1,
+:root[data-theme] .login-card h1 {
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-tight);
+}
+
+:root[data-theme] .table-card-header h2,
+:root[data-theme] .attendance-calendar-header h2,
+:root[data-theme] .attendance-day-heading h2,
+:root[data-theme] .profile-identity h2,
+:root[data-theme] .detail-identity h2,
+:root[data-theme] .employee-profile-heading h2,
+:root[data-theme] .modal-header h2,
+:root[data-theme] .state-panel h3 {
+  font-size: var(--font-lg);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-tight);
+}
+
+:root[data-theme] .password-form h3,
+:root[data-theme] .employee-form-section legend {
+  font-size: var(--font-body);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-tight);
+}
+
+:root[data-theme] .summary-number,
+:root[data-theme] .stat-card strong,
+:root[data-theme] .dashboard-metric-value {
+  font-size: var(--font-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-tight);
+}
+
+:root[data-theme] label,
+:root[data-theme] input,
+:root[data-theme] select,
+:root[data-theme] textarea,
+:root[data-theme] button,
+:root[data-theme] .nav-link,
+:root[data-theme] td {
+  font-size: var(--font-sm);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] th,
+:root[data-theme] .eyebrow {
+  font-size: var(--font-xs);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] small,
+:root[data-theme] .field-hint,
+:root[data-theme] .field-error,
+:root[data-theme] .status-pill,
+:root[data-theme] .pagination-summary,
+:root[data-theme] .page-indicator,
+:root[data-theme] .toolbar-note {
+  font-size: var(--font-xs);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] body,
+:root[data-theme] .app-shell,
+:root[data-theme] .main-area,
+:root[data-theme] .login-screen {
+  color: var(--text-primary);
+  background: var(--app-bg);
+}
+
+:root[data-theme] .sidebar,
+:root[data-theme] .topbar,
+:root[data-theme] .table-card,
+:root[data-theme] .attendance-calendar-card,
+:root[data-theme] .attendance-day-card,
+:root[data-theme] .attendance-summary-card,
+:root[data-theme] .summary-card,
+:root[data-theme] .stat-card,
+:root[data-theme] .detail-card,
+:root[data-theme] .joining-card,
+:root[data-theme] .leave-balances,
+:root[data-theme] .balance-card,
+:root[data-theme] .modal,
+:root[data-theme] .toast,
+:root[data-theme] .login-card,
+:root[data-theme] .employee-table tbody tr,
+:root[data-theme] .attendance-record-table tbody tr,
+:root[data-theme] .leave-request-table tbody tr,
+:root[data-theme] .team-leave-overview>div {
+  color: var(--text-primary);
+  background-color: var(--surface);
+  border-color: var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme] .sidebar {
+  background-color: var(--surface-sidebar);
+}
+
+:root[data-theme] .topbar {
+  background-color: var(--surface-topbar);
+}
+
+:root[data-theme] .table-card,
+:root[data-theme] .attendance-calendar-card,
+:root[data-theme] .attendance-day-card,
+:root[data-theme] .attendance-summary-card,
+:root[data-theme] .summary-card,
+:root[data-theme] .stat-card,
+:root[data-theme] .detail-card,
+:root[data-theme] .joining-card,
+:root[data-theme] .leave-balances,
+:root[data-theme] .balance-card,
+:root[data-theme] .employee-table tbody tr,
+:root[data-theme] .attendance-record-table tbody tr,
+:root[data-theme] .leave-request-table tbody tr {
+  background-color: var(--surface-card);
+}
+
+:root[data-theme] .modal {
+  background-color: var(--surface-modal);
+  box-shadow: var(--shadow-overlay);
+}
+
+:root[data-theme] .page-heading h1,
+:root[data-theme] .table-card-header h2,
+:root[data-theme] .attendance-calendar-header h2,
+:root[data-theme] .attendance-day-heading h2,
+:root[data-theme] .profile-identity h2,
+:root[data-theme] .detail-identity h2,
+:root[data-theme] .password-form h3,
+:root[data-theme] .employee-profile-heading h2,
+:root[data-theme] .login-card h1,
+:root[data-theme] .modal-header h2,
+:root[data-theme] .state-panel h3,
+:root[data-theme] .employee-form-section legend,
+:root[data-theme] .team-leave-overview strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme] .eyebrow,
+:root[data-theme] .heading-subtitle,
+:root[data-theme] .table-card-header p,
+:root[data-theme] .attendance-calendar-header p,
+:root[data-theme] .login-subtitle,
+:root[data-theme] .profile-identity p,
+:root[data-theme] .employee-profile-heading p,
+:root[data-theme] .detail-identity p,
+:root[data-theme] .employee-info-grid dt,
+:root[data-theme] .employee-email,
+:root[data-theme] .id-text,
+:root[data-theme] .muted-text,
+:root[data-theme] .pagination-summary,
+:root[data-theme] .page-indicator,
+:root[data-theme] .leave-decision-reason,
+:root[data-theme] .attendance-legend-group>strong,
+:root[data-theme] .legend-item,
+:root[data-theme] .calendar-loading,
+:root[data-theme] .settings-help,
+:root[data-theme] .password-form label small,
+:root[data-theme] .profile-image-controls label,
+:root[data-theme] .verification-actions label,
+:root[data-theme] .sidebar-bottom,
+:root[data-theme] .sidebar-bottom strong,
+:root[data-theme] .summary-caption,
+:root[data-theme] .attendance-scope-header p:not(.eyebrow),
+:root[data-theme] .dashboard-metric-detail,
+:root[data-theme] .team-leave-overview span,
+:root[data-theme] .distribution-row,
+:root[data-theme] .join-bar-item,
+:root[data-theme] .recent-row small,
+:root[data-theme] .recent-row time,
+:root[data-theme] .state-panel,
+:root[data-theme] .state-panel p,
+:root[data-theme] .field-hint,
+:root[data-theme] .form-intro,
+:root[data-theme] .leave-balance-message,
+:root[data-theme] .toolbar-note,
+:root[data-theme] .attendance-no-record {
+  color: var(--text-muted);
+}
+
+:root[data-theme] .brand,
+:root[data-theme] .login-brand,
+:root[data-theme] .employee-name,
+:root[data-theme] .summary-number,
+:root[data-theme] .stat-card strong,
+:root[data-theme] .distribution-row strong,
+:root[data-theme] .recent-row strong,
+:root[data-theme] .detail-grid dd,
+:root[data-theme] .profile-details dd,
+:root[data-theme] .employee-info-grid dd,
+:root[data-theme] .attendance-detail-list dd,
+:root[data-theme] .settings-account-info strong,
+:root[data-theme] .breadcrumb strong,
+:root[data-theme] .topbar-account,
+:root[data-theme] .sidebar-account strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme] .distribution-row strong,
+:root[data-theme] .join-bar-item strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme] .attendance-scope-header h2,
+:root[data-theme] .personal-attendance-stats strong,
+:root[data-theme] .leave-type-list strong {
+  color: var(--text-primary);
+}
+
+:root[data-theme] .attendance-complete-note,
+:root[data-theme] .dashboard-verification .verification-complete {
+  color: var(--success);
+}
+
+:root[data-theme] .attendance-legend-group>strong,
+:root[data-theme] .attendance-weekdays span {
+  color: var(--text-muted);
+}
+
+:root[data-theme] .sidebar,
+:root[data-theme] .topbar,
+:root[data-theme] .table-card,
+:root[data-theme] .attendance-calendar-card,
+:root[data-theme] .attendance-day-card,
+:root[data-theme] .attendance-summary-card,
+:root[data-theme] .summary-card,
+:root[data-theme] .stat-card,
+:root[data-theme] .detail-card,
+:root[data-theme] .joining-card,
+:root[data-theme] .leave-balances,
+:root[data-theme] .balance-card,
+:root[data-theme] .modal,
+:root[data-theme] .toast,
+:root[data-theme] .login-card,
+:root[data-theme] .employee-table tbody tr {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+:root[data-theme] .table-card-header,
+:root[data-theme] .modal-header,
+:root[data-theme] .profile-identity,
+:root[data-theme] .profile-details>div,
+:root[data-theme] .employee-info-grid>div,
+:root[data-theme] .employee-form-section,
+:root[data-theme] .sidebar-account,
+:root[data-theme] .attendance-day-heading,
+:root[data-theme] .attendance-detail-list>div,
+:root[data-theme] .attendance-legend,
+:root[data-theme] .settings-account-info,
+:root[data-theme] .leave-request-filters {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] .nav-link {
+  color: var(--text-secondary);
+}
+
+:root[data-theme] .nav-link:hover,
+:root[data-theme] .icon-button:hover,
+:root[data-theme] .calendar-navigation button:hover:not(:disabled) {
+  color: var(--text-primary);
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .nav-link.active {
+  color: var(--brand-on-soft);
+  background-color: var(--brand-soft);
+}
+
+:root[data-theme] .brand-light,
+:root[data-theme] .side-label,
+:root[data-theme] .breadcrumb span:first-child {
+  color: var(--text-muted);
+}
+
+:root[data-theme] .employee-form label,
+:root[data-theme] .login-form label,
+:root[data-theme] .profile-form label,
+:root[data-theme] .settings-select-label,
+:root[data-theme] .leave-application-form label,
+:root[data-theme] .attendance-record-filter,
+:root[data-theme] .leave-request-filters label,
+:root[data-theme] .leave-balance-employee {
+  color: var(--text-secondary);
+}
+
+:root[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme] select,
+:root[data-theme] textarea {
+  box-sizing: border-box;
+  min-height: var(--control-height);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background-color: var(--surface-input);
+  font: inherit;
+}
+
+:root[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme] textarea {
+  padding: 9px 12px;
+}
+
+:root[data-theme] select {
+  min-width: 0;
+  padding: 0 40px 0 12px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+  cursor: pointer;
+}
+
+:root[data-theme] .module-toolbar input,
+:root[data-theme] .inline-select,
+:root[data-theme] .module-toolbar select,
+:root[data-theme] .inline-select,
+:root[data-theme] .balances-heading select,
+:root[data-theme] .attendance-employee-picker select,
+:root[data-theme] .attendance-status-control select,
+:root[data-theme] .employee-form input,
+:root[data-theme] .employee-form select,
+:root[data-theme] .employee-form textarea,
+:root[data-theme] .profile-form input,
+:root[data-theme] .profile-form select,
+:root[data-theme] .profile-form textarea,
+:root[data-theme] .login-form input,
+:root[data-theme] .settings-select-label select,
+:root[data-theme] .employee-filters select,
+:root[data-theme] .account-filters select,
+:root[data-theme] .table-scroll td select,
+:root[data-theme] .attendance-record-filter select,
+:root[data-theme] .leave-request-filters input,
+:root[data-theme] .leave-request-filters select,
+:root[data-theme] .leave-balance-employee select {
+  color: var(--text-primary);
+  border-color: var(--border-default);
+  background-color: var(--surface-input);
+}
+
+:root[data-theme] .module-toolbar select,
+:root[data-theme] .balances-heading select,
+:root[data-theme] .attendance-employee-picker select,
+:root[data-theme] .attendance-status-control select,
+:root[data-theme] .employee-form select,
+:root[data-theme] .profile-form select,
+:root[data-theme] .settings-select-label select,
+:root[data-theme] .employee-filters select,
+:root[data-theme] .account-filters select,
+:root[data-theme] .table-scroll td select,
+:root[data-theme] .attendance-record-filter select,
+:root[data-theme] .leave-request-filters select,
+:root[data-theme] .leave-balance-employee select {
+  padding-right: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px, 5px 5px;
+}
+
+:root[data-theme] .search-field {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  background-color: var(--surface-input);
+}
+
+:root[data-theme] .search-field > svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+:root[data-theme] .search-field input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--text-primary);
+  background: transparent;
+  box-shadow: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+:root[data-theme] .search-field:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+:root[data-theme] .search-field input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+:root[data-theme] .employee-filters .search-field {
+  flex-basis: 280px;
+  max-width: 380px;
+}
+
+:root[data-theme] .account-filters .search-field {
+  flex-basis: 220px;
+  max-width: 380px;
+}
+
+:root[data-theme] .department-control select {
+  min-height: 0;
+  height: 100%;
+  padding: 0 30px 0 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background-color: transparent;
+}
+
+:root[data-theme] .attendance-year-control {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+:root[data-theme] .attendance-year-control input {
+  width: 92px;
+  min-height: 36px;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+:root[data-theme] input[type="date"],
+:root[data-theme] input[type="month"],
+:root[data-theme] input[type="number"] {
+  color-scheme: inherit;
+  accent-color: var(--brand);
+}
+
+:root[data-theme] input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.78;
+}
+
+:root[data-theme] .menu-toggle {
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  background-color: var(--surface);
+}
+
+:root[data-theme] option {
+  color: var(--text-primary);
+  background-color: var(--surface-dropdown);
+}
+
+:root[data-theme] input::placeholder,
+:root[data-theme] textarea::placeholder,
+:root[data-theme] .search-field input::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+:root[data-theme] input:disabled,
+:root[data-theme] select:disabled,
+:root[data-theme] textarea:disabled,
+:root[data-theme] button:disabled {
+  color: var(--text-disabled);
+  border-color: var(--border-subtle);
+  background-color: var(--surface-muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+:root[data-theme] input[aria-invalid="true"],
+:root[data-theme] select[aria-invalid="true"],
+:root[data-theme] textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+:root[data-theme] input:focus-visible,
+:root[data-theme] select:focus-visible,
+:root[data-theme] textarea:focus-visible,
+:root[data-theme] button:focus-visible,
+:root[data-theme] a:focus-visible,
+:root[data-theme] .nav-link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+:root[data-theme] .button {
+  min-height: 40px;
+  border-radius: var(--radius-control);
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: var(--weight-semibold);
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+:root[data-theme] .button.compact-button {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: var(--font-xs);
+}
+
+:root[data-theme] .button-primary {
+  color: var(--brand-on-action);
+  border: 1px solid var(--brand);
+  background: var(--brand);
+  box-shadow: none;
+}
+
+:root[data-theme] .button-primary:hover:not(:disabled) {
+  color: var(--brand-on-action);
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+  box-shadow: none;
+}
+
+:root[data-theme] .button-secondary,
+:root[data-theme] .button-outline {
+  color: var(--text-secondary);
+  border: 1px solid var(--border-default);
+  background: var(--secondary-bg);
+  box-shadow: none;
+}
+
+:root[data-theme] .button-secondary:hover:not(:disabled),
+:root[data-theme] .button-outline:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--secondary-hover);
+}
+
+:root[data-theme] .button-danger,
+:root[data-theme] .button-danger:hover:not(:disabled) {
+  color: var(--danger-on-action);
+  border-color: var(--danger-action);
+  background: var(--danger-action);
+}
+
+:root[data-theme] .button-success,
+:root[data-theme] .button-success:hover:not(:disabled) {
+  color: var(--success-on-action);
+  border-color: var(--success-action);
+  background: var(--success-action);
+}
+
+:root[data-theme] .button:disabled {
+  color: var(--text-disabled);
+  border-color: var(--border-subtle);
+  background: var(--surface-muted);
+  box-shadow: none;
+  opacity: 1;
+}
+
+:root[data-theme] thead {
+  background: var(--surface-table-head);
+}
+
+:root[data-theme] table {
+  background-color: var(--surface-table);
+}
+
+:root[data-theme] tbody tr {
+  background-color: var(--surface-table-row);
+}
+
+:root[data-theme] th {
+  height: 44px;
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-bold);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] td {
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] tbody tr:hover {
+  background-color: var(--surface-row-hover);
+}
+
+:root[data-theme] .table-scroll,
+:root[data-theme] .attendance-record-table-scroll,
+:root[data-theme] .leave-request-table-scroll {
+  scrollbar-color: var(--border-strong) var(--surface-muted);
+}
+
+:root[data-theme] .employee-filters,
+:root[data-theme] .leave-request-filters {
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .attendance-view {
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .view-toggle {
+  color: var(--text-secondary);
+  border-color: transparent;
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .view-toggle.selected {
+  color: var(--brand);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+:root[data-theme] .distribution-track,
+:root[data-theme] .join-bar-track {
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .distribution-track i,
+:root[data-theme] .join-bar-track i {
+  background-color: var(--brand);
+}
+
+:root[data-theme] .recent-row {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] .leave-type-list>div {
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] .detail-identity {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] .attendance-detail-status b {
+  background-color: var(--surface-raised);
+}
+
+:root[data-theme] .pagination-summary strong {
+  color: var(--text-secondary);
+}
+
+:root[data-theme] .pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+:root[data-theme] .pagination-bar {
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5);
+  border-top-color: var(--border-subtle);
+  color: var(--text-muted);
+}
+
+:root[data-theme] .login-links a,
+:root[data-theme] .login-subtitle a,
+:root[data-theme] .employee-name-link:hover {
+  color: var(--brand);
+}
+
+:root[data-theme] .team-leave-overview>div {
+  border: 1px solid var(--border-subtle);
+}
+
+:root[data-theme] .attendance-record-dot,
+:root[data-theme] .attendance-dot-present {
+  background-color: var(--success);
+}
+
+:root[data-theme] .attendance-dot-absent {
+  background-color: var(--danger);
+}
+
+:root[data-theme] .attendance-dot-half_day {
+  background-color: var(--warning);
+}
+
+:root[data-theme] .department-control {
+  color: var(--text-muted);
+  border-color: var(--border-default);
+  background-color: var(--surface-input);
+}
+
+:root[data-theme] .department-control select {
+  color: var(--text-primary);
+  background-color: transparent;
+}
+
+:root[data-theme] .count-pill,
+:root[data-theme] .department-tag,
+:root[data-theme] .state-icon,
+:root[data-theme] .attendance-no-record,
+:root[data-theme] .status-neutral,
+:root[data-theme] .status-cancelled {
+  color: var(--status-neutral);
+  background-color: var(--status-neutral-soft);
+}
+
+:root[data-theme] .status-active,
+:root[data-theme] .status-present,
+:root[data-theme] .status-approved,
+:root[data-theme] .detail-present,
+:root[data-theme] .day-present {
+  color: var(--success);
+  background-color: var(--success-soft);
+}
+
+:root[data-theme] .status-pending,
+:root[data-theme] .status-half_day,
+:root[data-theme] .detail-half-day,
+:root[data-theme] .day-half-day {
+  color: var(--warning);
+  background-color: var(--warning-soft);
+}
+
+:root[data-theme] .status-inactive,
+:root[data-theme] .status-absent,
+:root[data-theme] .status-rejected,
+:root[data-theme] .detail-absent,
+:root[data-theme] .day-absent {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme] .detail-leave,
+:root[data-theme] .day-leave {
+  color: var(--info);
+  background-color: var(--info-soft);
+}
+
+:root[data-theme] .day-present .calendar-day-status,
+:root[data-theme] .legend-present,
+:root[data-theme] .detail-present {
+  color: var(--success);
+}
+
+:root[data-theme] .day-present .calendar-day-status b,
+:root[data-theme] .legend-present b {
+  color: var(--success);
+  background-color: var(--success-soft);
+}
+
+:root[data-theme] .day-absent .calendar-day-status,
+:root[data-theme] .legend-absent,
+:root[data-theme] .detail-absent {
+  color: var(--danger);
+}
+
+:root[data-theme] .day-absent .calendar-day-status b,
+:root[data-theme] .legend-absent b {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme] .day-half-day .calendar-day-status,
+:root[data-theme] .legend-half-day,
+:root[data-theme] .detail-half-day {
+  color: var(--warning);
+}
+
+:root[data-theme] .day-half-day .calendar-day-status b,
+:root[data-theme] .legend-half-day b {
+  color: var(--warning);
+  background-color: var(--warning-soft);
+}
+
+:root[data-theme] .day-leave .calendar-day-status,
+:root[data-theme] .legend-leave,
+:root[data-theme] .detail-leave {
+  color: var(--info);
+}
+
+:root[data-theme] .day-leave .calendar-day-status b,
+:root[data-theme] .legend-leave b {
+  color: var(--info);
+  background-color: var(--info-soft);
+}
+
+:root[data-theme] .day-weekend .calendar-day-status,
+:root[data-theme] .legend-weekend,
+:root[data-theme] .day-no-record .calendar-day-status,
+:root[data-theme] .legend-no-record,
+:root[data-theme] .detail-weekend,
+:root[data-theme] .detail-no-record {
+  color: var(--text-muted);
+}
+
+:root[data-theme] .day-weekend .calendar-day-status b,
+:root[data-theme] .legend-weekend b,
+:root[data-theme] .day-no-record .calendar-day-status b,
+:root[data-theme] .legend-no-record b {
+  color: var(--text-muted);
+  background-color: var(--status-neutral-soft);
+}
+
+:root[data-theme] .status-pill {
+  border: 1px solid currentColor;
+}
+
+:root[data-theme] .attendance-calendar-day {
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] .attendance-calendar-day.day-weekend,
+:root[data-theme] .attendance-calendar-day.day-no-record {
+  color: var(--text-muted);
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .attendance-calendar-day.day-selected {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+:root[data-theme] .attendance-calendar-day.day-today .calendar-day-number {
+  color: var(--brand);
+}
+
+:root[data-theme] .calendar-navigation button,
+:root[data-theme] .pagination-button,
+:root[data-theme] .calendar-navigation button:not(.calendar-today-button) {
+  color: var(--text-secondary);
+  border-color: var(--border-default);
+  background-color: var(--secondary-bg);
+}
+
+:root[data-theme] .pagination-button {
+  min-height: 36px;
+  border-radius: var(--radius-control);
+  font-size: var(--font-xs);
+}
+
+:root[data-theme] .icon-button {
+  color: var(--text-muted);
+  border-color: transparent;
+  background-color: transparent;
+}
+
+:root[data-theme] .icon-button.danger-action:hover {
+  color: var(--danger);
+  border-color: var(--danger-soft);
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme] .pagination-button:disabled {
+  color: var(--text-disabled);
+  border-color: var(--border-subtle);
+  background-color: var(--surface-muted);
+}
+
+:root[data-theme] .modal-backdrop {
+  background: var(--modal-scrim);
+}
+
+:root[data-theme] .navigation-backdrop {
+  background: var(--modal-scrim);
+}
+
+:root[data-theme] .toast {
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+
+:root[data-theme] .toast-success {
+  border-inline-start: 4px solid var(--success);
+}
+
+:root[data-theme] .toast-error {
+  border-inline-start: 4px solid var(--danger);
+}
+
+:root[data-theme] .toast-success .toast-icon {
+  color: var(--success);
+}
+
+:root[data-theme] .toast-error .toast-icon {
+  color: var(--danger);
+}
+
+:root[data-theme] .required-mark,
+:root[data-theme] .email-field>span[aria-hidden="true"] {
+  display: inline-block;
+  margin-inline-start: 2px;
+  color: var(--danger);
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+
+:root[data-theme] .employee-form label,
+:root[data-theme] .login-form label,
+:root[data-theme] .profile-form label,
+:root[data-theme] .email-field {
+  line-height: 1.45;
+}
+
+:root[data-theme] .employee-form input,
+:root[data-theme] .employee-form select,
+:root[data-theme] .employee-form textarea,
+:root[data-theme] .profile-form input,
+:root[data-theme] .profile-form select,
+:root[data-theme] .profile-form textarea,
+:root[data-theme] .login-form input,
+:root[data-theme] .leave-application-form input,
+:root[data-theme] .leave-application-form select,
+:root[data-theme] .leave-application-form textarea {
+  width: 100%;
+  margin-top: 6px;
+  font-size: var(--font-sm);
+}
+
+:root[data-theme] .leave-application-form label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2px;
+  row-gap: 7px;
+}
+
+:root[data-theme] .leave-application-form label>select,
+:root[data-theme] .leave-application-form label>input,
+:root[data-theme] .leave-application-form label>textarea {
+  flex: 0 0 100%;
+}
+
+:root[data-theme] .leave-application-form .leave-date-fields label {
+  display: flex;
+}
+
+:root[data-theme] .leave-application-form .field-hint {
+  flex: 0 0 100%;
+}
+
+:root[data-theme] .field-error,
+:root[data-theme] .employee-form-server-error,
+:root[data-theme] .error-text,
+:root[data-theme] .login-error {
+  color: var(--danger);
+}
+
+:root[data-theme] .employee-form-server-error {
+  border-color: var(--danger-soft);
+  background: var(--danger-soft);
+}
+
+:root[data-theme] .leave-application-form .inline-form-note {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+:root[data-theme] .success-message {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+:root[data-theme] .avatar,
+:root[data-theme] .employee-avatar,
+:root[data-theme] .profile-avatar,
+:root[data-theme] .summary-icon,
+:root[data-theme] .stat-icon {
+  color: var(--brand-on-soft);
+  background-color: var(--brand-soft);
+}
+
+:root[data-theme] .brand-mark {
+  color: var(--brand-on-action);
+  background-color: var(--brand);
+}
+
+:root[data-theme] .avatar-color-0,
+:root[data-theme] .avatar-color-1,
+:root[data-theme] .avatar-color-2,
+:root[data-theme] .avatar-color-3,
+:root[data-theme] .avatar-color-4 {
+  color: var(--brand-on-soft);
+  background-color: var(--brand-soft);
+}
+
+:root[data-theme] .employee-account-message a,
+:root[data-theme] .attendance-record-date,
+:root[data-theme] .text-link,
+:root[data-theme] .not-found a {
+  color: var(--brand);
+}
+
+:root[data-theme] .spinner {
+  border-color: var(--border-default);
+  border-top-color: var(--brand);
+}
+
+:root[data-theme] .status-dot {
+  background-color: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+:root[data-theme] .logout-link {
+  color: var(--danger);
+}
+
+:root[data-theme] .logout-link:hover {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme] .error-panel .state-icon {
+  color: var(--danger);
+  background-color: var(--danger-soft);
+}
+
+:root[data-theme] .attendance-leave-note {
+  color: var(--info);
+  background-color: var(--info-soft);
+}
+
+:root[data-theme] .attendance-leave-note span {
+  color: var(--info);
+}
+
+:root[data-theme] .summary-present .summary-dot {
+  background-color: var(--success);
+}
+
+:root[data-theme] .summary-absent .summary-dot {
+  background-color: var(--danger);
+}
+
+:root[data-theme] .summary-half-day .summary-dot {
+  background-color: var(--warning);
+}
+
+:root[data-theme] .summary-leave .summary-dot,
+:root[data-theme] .summary-percentage .summary-dot {
+  background-color: var(--info);
+}
+
+:root[data-theme] .summary-working .summary-dot {
+  background-color: var(--brand);
+}
+
+:root[data-theme] .page-footer,
+:root[data-theme] .not-found {
+  color: var(--text-muted);
+}
+
+:root[data-theme] .sidebar-account,
+:root[data-theme] .profile-identity,
+:root[data-theme] .profile-details>div,
+:root[data-theme] .employee-info-grid>div,
+:root[data-theme] .employee-form-section {
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme] ::selection {
+  color: var(--text-primary);
+  background-color: var(--brand-soft);
+}
+
+@media (max-width: 680px) {
+  :root[data-theme] .button {
+    min-height: 44px;
+  }
+
+  :root[data-theme] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+:root[data-theme] select,
+:root[data-theme] textarea {
+    min-height: 44px;
+  }
+
+  :root[data-theme] .button.compact-button,
+:root[data-theme] .pagination-button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  :root[data-theme] *,
+:root[data-theme] *::before,
+:root[data-theme] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Login composition, shared search controls, and sortable employee headers. */
+:root[data-theme] .login-screen-redesigned {
+  min-height: 100dvh;
+  padding: clamp(var(--space-4), 4vw, 56px);
+}
+
+:root[data-theme] .login-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1fr);
+  width: min(100%, 940px);
+  min-height: 590px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-shell);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+:root[data-theme] .login-intro-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-8);
+  padding: clamp(var(--space-6), 4vw, 48px);
+  color: var(--text-primary);
+  background: var(--surface-muted);
+}
+
+:root[data-theme] .login-intro-panel .login-brand {
+  width: fit-content;
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-lg);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+:root[data-theme] .login-intro-copy .eyebrow,
+:root[data-theme] .login-panel-heading .eyebrow {
+  margin-bottom: var(--space-3);
+  color: var(--brand);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.08em;
+}
+
+:root[data-theme] .login-intro-copy h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-display);
+  font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+:root[data-theme] .login-intro-copy > p:last-child {
+  max-width: 34ch;
+  margin: var(--space-4) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+  line-height: var(--line-relaxed);
+}
+
+:root[data-theme] .login-intro-footer {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+:root[data-theme] .login-panel {
+  align-self: center;
+  width: 100%;
+  max-width: none;
+  padding: clamp(var(--space-6), 5vw, 56px);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+:root[data-theme] .login-panel-heading {
+  margin-bottom: var(--space-6);
+}
+
+:root[data-theme] .login-panel .login-brand {
+  display: none;
+}
+
+:root[data-theme] .login-panel-heading .eyebrow {
+  margin-top: 0;
+}
+
+:root[data-theme] .login-panel .login-card h1,
+:root[data-theme] .login-panel h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-title);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-tight);
+  letter-spacing: -0.025em;
+}
+
+:root[data-theme] .login-panel .login-subtitle {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] .login-panel .login-form {
+  gap: var(--space-4);
+}
+
+:root[data-theme] .login-panel .login-form label {
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+
+:root[data-theme] .login-panel .login-form input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  min-height: 46px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  background: var(--surface-input);
+  font: inherit;
+  font-size: var(--font-sm);
+}
+
+:root[data-theme] .login-panel .login-form input:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+:root[data-theme] .login-password-field {
+  position: relative;
+}
+
+:root[data-theme] .login-panel .login-password-field input {
+  padding-right: 78px;
+}
+
+:root[data-theme] .login-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 34px;
+  padding: 0 var(--space-2);
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: transparent;
+  font-size: var(--font-xs);
+  cursor: pointer;
+}
+
+:root[data-theme] .login-password-toggle:hover {
+  color: var(--text-primary);
+  background: var(--surface-muted);
+}
+
+:root[data-theme] .login-password-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+:root[data-theme] .login-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(-1 * var(--space-2));
+}
+
+:root[data-theme] .login-forgot-row a,
+:root[data-theme] .login-links a {
+  color: var(--brand);
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+
+:root[data-theme] .login-forgot-row a:hover,
+:root[data-theme] .login-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme] .login-panel .button-primary {
+  min-height: 46px;
+  margin-top: var(--space-1);
+  font-size: var(--font-sm);
+}
+
+:root[data-theme] .login-panel .login-error {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-control);
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-size: var(--font-sm);
+  line-height: var(--line-normal);
+}
+
+:root[data-theme] .login-panel .success-message {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--success);
+  background: var(--success-soft);
+  font-size: var(--font-sm);
+}
+
+:root[data-theme] .login-panel .login-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+:root[data-theme] .sortable-header {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) 0;
+  border: 0;
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--line-normal);
+  text-align: inherit;
+  text-transform: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+:root[data-theme] .sortable-header:hover,
+:root[data-theme] .sortable-header.is-active {
+  color: var(--text-primary);
+}
+
+:root[data-theme] .sort-indicator {
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  line-height: 1;
+}
+
+:root[data-theme] .sortable-header.is-active .sort-indicator {
+  color: var(--brand);
+}
+
+:root[data-theme] .verification-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: var(--font-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+:root[data-theme] .verification-badge svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+:root[data-theme] .verification-badge.is-verified {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+:root[data-theme] .verification-badge.is-pending {
+  color: var(--warning);
+  background: var(--warning-soft);
+}
+
+:root[data-theme] .verification-status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+:root[data-theme] .auth-verification-result {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+:root[data-theme] .settings-account-info .verification-badge {
+  width: fit-content;
+}
+
+@media (max-width: 720px) {
+  :root[data-theme] .login-screen-redesigned {
+    align-items: start;
+    padding: var(--space-3);
+  }
+
+  :root[data-theme] .login-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    max-width: 520px;
+    margin: auto;
+    border-radius: var(--radius-card);
+  }
+
+  :root[data-theme] .login-intro-panel {
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+  }
+
+  :root[data-theme] .login-intro-copy {
+    display: none;
+  }
+
+  :root[data-theme] .login-intro-footer {
+    display: none;
+  }
+
+  :root[data-theme] .login-panel {
+    padding: var(--space-6);
+  }
+
+  :root[data-theme] .employee-filters .search-field {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 380px) {
+  :root[data-theme] .login-panel {
+    padding: var(--space-5);
+  }
+
+  :root[data-theme] .login-panel .login-links {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+:root[data-theme] .toast-viewport {
+  position: fixed;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: 30;
+  display: flex;
+  width: min(420px, calc(100vw - 32px));
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+:root[data-theme] .toast-viewport .toast {
+  position: relative;
+  inset: auto;
+  display: flex;
+  width: 100%;
+  max-width: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-default);
+  border-left: 4px solid var(--status-neutral);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-overlay);
+  font: var(--weight-medium) var(--font-sm)/var(--line-normal) var(--font-family-sans);
+  pointer-events: auto;
+  animation: toast-enter 160ms ease-out;
+}
+
+:root[data-theme] .toast-viewport .toast-success { border-left-color: var(--success); }
+:root[data-theme] .toast-viewport .toast-error { border-left-color: var(--danger); }
+:root[data-theme] .toast-viewport .toast-warning { border-left-color: var(--warning); }
+:root[data-theme] .toast-viewport .toast-info { border-left-color: var(--info); }
+:root[data-theme] .toast-viewport .toast-success .toast-icon { color: var(--success); }
+:root[data-theme] .toast-viewport .toast-error .toast-icon { color: var(--danger); }
+:root[data-theme] .toast-viewport .toast-warning .toast-icon { color: var(--warning); }
+:root[data-theme] .toast-viewport .toast-info .toast-icon { color: var(--info); }
+
+:root[data-theme] .toast-viewport .toast-icon { display: grid; flex: 0 0 auto; place-items: center; }
+:root[data-theme] .toast-viewport .toast-message { flex: 1; }
+:root[data-theme] .toast-viewport .toast button { flex: 0 0 auto; }
+
+:root[data-theme] .confirmation-content { padding: var(--space-5); }
+:root[data-theme] .confirmation-content p { margin: 0; color: var(--text-secondary); line-height: var(--line-relaxed); }
+:root[data-theme] .confirmation-content .form-actions { margin-top: var(--space-5); }
+:root[data-theme] .button-danger { color: var(--danger-on-action); background: var(--danger-action); border-color: var(--danger-action); }
+:root[data-theme] .button-danger:hover:not(:disabled) { filter: brightness(.94); }
+
+@keyframes toast-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+  :root[data-theme] .toast-viewport { right: var(--space-3); bottom: var(--space-3); width: calc(100vw - 24px); }
+}

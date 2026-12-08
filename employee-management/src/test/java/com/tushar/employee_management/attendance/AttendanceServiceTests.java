@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import com.tushar.employee_management.employee.BusinessConflictException;
+import com.tushar.employee_management.employee.EmployeeValidationException;
 import com.tushar.employee_management.employee.EmployeeRepository;
 
 class AttendanceServiceTests {
@@ -25,5 +26,12 @@ class AttendanceServiceTests {
         when(attendance.findByEmployee_IdAndAttendanceDate(9L,LocalDate.now())).thenReturn(Optional.empty());
         AttendanceService service=new AttendanceService(attendance,employees);
         assertThrows(BusinessConflictException.class,()->service.checkOut(9L));
+    }
+
+    @Test void monthlyRejectsInvalidMonthAndYearAsClientErrors() {
+        AttendanceService service=new AttendanceService(mock(AttendanceRepository.class),mock(EmployeeRepository.class));
+
+        assertThrows(EmployeeValidationException.class,()->service.monthly(null,2026,13));
+        assertThrows(EmployeeValidationException.class,()->service.monthly(null,1000000000,1));
     }
 }

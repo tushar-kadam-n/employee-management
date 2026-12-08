@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-export type ThemePreference = 'light' | 'dark' | 'midnight' | 'forest' | 'system'
+export type ThemePreference = 'light' | 'dark'
 interface ThemeContextValue { theme: ThemePreference; setTheme: (theme: ThemePreference) => void }
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 const storageKey = 'ems-theme'
@@ -8,9 +8,10 @@ const storageKey = 'ems-theme'
 function storedTheme(): ThemePreference {
   try {
     const value = localStorage.getItem(storageKey)
-    if (value === 'light' || value === 'dark' || value === 'midnight' || value === 'forest' || value === 'system') return value
+    if (value === 'light' || value === 'dark') return value
   } catch { /* Storage can be unavailable in restricted browser contexts. */ }
-  return 'system'
+  // Retire old saved themes while preserving a valid preference on this device.
+  return 'light'
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {

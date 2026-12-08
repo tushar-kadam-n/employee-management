@@ -44,7 +44,7 @@ public class AccountController {
     }
 
     @PatchMapping("/{id}/employee")
-    public AccountResponse updateEmployeeLink(@PathVariable Long id, @RequestBody AccountEmployeeRequest request) {
+    public AccountResponse updateEmployeeLink(@PathVariable Long id, @Valid @RequestBody AccountEmployeeRequest request) {
         return accountService.updateEmployeeLink(id, request.employeeId());
     }
 }
