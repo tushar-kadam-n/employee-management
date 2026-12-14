@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
 import com.tushar.employee_management.dto.DashboardResponse;
 import com.tushar.employee_management.dto.DepartmentDistribution;
 import com.tushar.employee_management.dto.EmployeeResponseDTO;
@@ -25,6 +26,7 @@ import com.tushar.employee_management.auth.UserAccountRepository;
 import com.tushar.employee_management.dto.PersonalDashboardResponse;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DashboardService {
@@ -62,9 +64,20 @@ public class DashboardService {
 
     @Transactional(readOnly=true)
     public PersonalDashboardResponse personal(Jwt jwt) {
-        UserRole role=accessPolicy.role(jwt); Long ownId=accessPolicy.employeeId(jwt);
-        if(ownId==null) throw new AccessDeniedException("This account is not linked to an employee record.");
-        var employee=employees.findById(ownId).orElseThrow(()->new AccessDeniedException("Employee record is unavailable."));
+        UserRole role = accessPolicy.role(jwt);
+        if (role != UserRole.MANAGER && role != UserRole.EMPLOYEE) {
+            throw new AccessDeniedException("The personal dashboard is available to Managers and Employees.");
+        }
+        Long ownId = accessPolicy.employeeId(jwt);
+        if (ownId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Your account is not linked to an employee record. Ask an administrator to link your account.");
+        }
+        var employee = employees.findById(ownId).orElseThrow(() ->
+                new ResponseStatusException(
+                        HttpStatus.FORBIDDEN,
+                        "Your employee record is unavailable. Ask an administrator to review your account link."));
         var visible=accessPolicy.visibleEmployeeIds(jwt);
         int teamSize=role==UserRole.MANAGER&&visible!=null?Math.max(0,visible.size()-1):0;
         var month=YearMonth.now(); var records=attendance.monthly(null,month.getYear(),month.getMonthValue()).stream()

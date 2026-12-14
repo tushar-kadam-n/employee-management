@@ -6,12 +6,12 @@ import { Pagination } from "../components/Pagination";
 import { SearchInput } from "../components/SearchInput";
 import { VerificationBadge } from "../components/VerificationBadge";
 import { Toast } from "../components/Toast";
-import { createAccount, getAccounts, updateAccountRole, updateAccountStatus, type AccountCreate } from "../services/accounts";
+import { createAccount, getAccounts, resendAccountSetup, updateAccountRole, updateAccountStatus, type AccountCreate } from "../services/accounts";
 import { getEmployees } from "../services/employees";
 import type { UserAccount, UserRole } from "../types/auth";
 import type { Employee } from "../types/employee";
 import { DEFAULT_PAGE_SIZE, getPageSlice } from "../utils/pagination";
-import { getErrorMessage } from "../utils/errors";
+import { getErrorMessage, getFieldErrors } from "../utils/errors";
 import { emailValidationError } from "../utils/email";
 import { PageFrame } from "./PageFrame";
 import { useConfirmation } from "../contexts/ConfirmationContext";
@@ -33,6 +33,7 @@ export function AccountsPage() {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [resendingId, setResendingId] = useState<number | null>(null);
   const saveLocked = useRef(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -80,15 +81,30 @@ export function AccountsPage() {
     saveLocked.current = true;
     setSaving(true);
     try {
-      await createAccount(input);
+      const result = await createAccount(input);
       setOpen(false);
-      setToast({ message: "Account setup invitation sent successfully.", type: "success" });
+      setToast({ message: result.message, type: result.setupEmailSent ? "success" : "error" });
       await refresh();
     } catch (reason) {
-      setToast({ message: getErrorMessage(reason, "Could not create account."), type: "error" });
+      if (!Object.keys(getFieldErrors(reason)).length) setToast({ message: getErrorMessage(reason, "Could not create account."), type: "error" });
+      throw reason;
     } finally {
       saveLocked.current = false;
       setSaving(false);
+    }
+  };
+
+  const resendSetup = async (account: UserAccount) => {
+    if (resendingId !== null) return;
+    setResendingId(account.id);
+    try {
+      const result = await resendAccountSetup(account.id);
+      setToast({ message: result.message, type: "success" });
+      await refresh();
+    } catch (reason) {
+      setToast({ message: getErrorMessage(reason, "Could not resend the setup email."), type: "error" });
+    } finally {
+      setResendingId(null);
     }
   };
 
@@ -155,7 +171,7 @@ export function AccountsPage() {
                     <td><div className="verification-status-list"><VerificationBadge channel="Email" verified={account.emailVerified} /><VerificationBadge channel="Mobile" verified={account.mobileVerified} /></div></td>
                     <td>{account.lastLoginAt ? new Date(account.lastLoginAt).toLocaleString() : "Never"}</td>
                     <td><span className={`status-pill ${account.enabled ? "status-active" : "status-inactive"}`}>{account.enabled ? "Active" : "Disabled"}</span></td>
-                    <td><button className="button button-secondary" onClick={() => void changeStatus(account)}>{account.enabled ? "Disable" : "Enable"}</button></td>
+                    <td><div className="account-row-actions">{account.setupRequired && <button className="button button-secondary" disabled={resendingId !== null} onClick={() => void resendSetup(account)}>{resendingId === account.id ? "Sending…" : "Resend setup"}</button>}<button className="button button-secondary" onClick={() => void changeStatus(account)}>{account.enabled ? "Disable" : "Enable"}</button></div></td>
                   </tr>;
                 })}</tbody>
               </table>
@@ -164,16 +180,18 @@ export function AccountsPage() {
           </>
         )}
       </section>
-      {open && <Modal title="Create account" onClose={() => { if (!saving) setOpen(false); }}><AccountForm saving={saving} onCancel={() => setOpen(false)} onSubmit={(input) => void save(input)} /></Modal>}
+      {open && <Modal title="Create account" onClose={() => { if (!saving) setOpen(false); }}><AccountForm accounts={accounts} employees={employees} saving={saving} onCancel={() => setOpen(false)} onSubmit={save} /></Modal>}
       {toast && <Toast {...toast} onClose={() => setToast(null)} />}
     </PageFrame>
   );
 }
 
-function AccountForm({ saving, onCancel, onSubmit }: { saving: boolean; onCancel: () => void; onSubmit: (input: AccountCreate) => void }) {
+function AccountForm({ accounts, employees, saving, onCancel, onSubmit }: { accounts: UserAccount[]; employees: Employee[]; saving: boolean; onCancel: () => void; onSubmit: (input: AccountCreate) => Promise<void> }) {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [role, setRole] = useState<UserRole>("HR");
+  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const nameError = submitted && !name.trim() ? "Enter a display name." : "";
 
@@ -181,15 +199,26 @@ function AccountForm({ saving, onCancel, onSubmit }: { saving: boolean; onCancel
     event.preventDefault();
     setSubmitted(true);
     if (saving || emailValidationError(email, true, 190) || !name.trim()) return;
-    onSubmit({ email: email.trim().toLowerCase(), displayName: name.trim(), role, employeeId: null });
+    if ((role === "MANAGER" || role === "EMPLOYEE") && employeeId === null) {
+      setServerErrors({ employeeId: "Select an employee for Manager and Employee accounts." });
+      return;
+    }
+    setServerErrors({});
+    void onSubmit({ email: email.trim().toLowerCase(), displayName: name.trim(), role, employeeId }).catch((reason) => {
+      const fields = getFieldErrors(reason);
+      setServerErrors(fields);
+    });
   };
 
   return <form className="employee-form" noValidate onSubmit={submit}>
-    <p className="form-intro">The account holder receives a secure setup link and chooses their own password. To keep an employee record linked, start account setup from that employee’s profile.</p>
+    <p className="form-intro">The account holder receives a secure setup link and chooses their own password. Manager and Employee accounts must be linked to an employee record.</p>
     <EmailField required maxLength={190} submitted={submitted} value={email} onChange={setEmail} />
+    {serverErrors.email && <small className="field-error" role="alert">{serverErrors.email}</small>}
     <label htmlFor="account-display-name">Display name <span className="required-mark" aria-hidden="true">*</span><input id="account-display-name" required maxLength={150} aria-invalid={Boolean(nameError)} value={name} onChange={(event) => setName(event.target.value)} /></label>
     {nameError && <small className="field-error" role="alert">{nameError}</small>}
-    <label>Role <span className="required-mark" aria-hidden="true">*</span><select required value={role} onChange={(event) => setRole(event.target.value as UserRole)}>{accountRoles.map((item) => <option key={item}>{item}</option>)}</select></label>
+    <label>Employee association{(role === "MANAGER" || role === "EMPLOYEE") && <span className="required-mark" aria-hidden="true">*</span>}<select aria-required={role === "MANAGER" || role === "EMPLOYEE"} value={employeeId ?? ""} onChange={(event) => { const id = event.target.value ? Number(event.target.value) : null; setEmployeeId(id); const employee = employees.find((item) => item.id === id); if (employee) { setEmail(employee.email ?? ""); setName(employee.name); } setServerErrors({}); }}><option value="">{role === "MANAGER" || role === "EMPLOYEE" ? "Select employee" : "Standalone account"}</option>{employees.filter((employee) => !accounts.some((account) => account.employeeId === employee.id)).map((employee) => <option key={employee.id} value={employee.id}>{employee.name}{employee.email ? ` · ${employee.email}` : " · no email"}</option>)}</select></label>
+    <label>Role <span className="required-mark" aria-hidden="true">*</span><select required value={role} onChange={(event) => { setRole(event.target.value as UserRole); setServerErrors({}); }}>{[...accountRoles, "EMPLOYEE" as UserRole].map((item) => <option key={item}>{item}</option>)}</select></label>
+    {serverErrors.employeeId && <small className="field-error" role="alert">{serverErrors.employeeId}</small>}
     <div className="form-actions"><button type="button" className="button button-secondary" onClick={onCancel} disabled={saving}>Cancel</button><button className="button button-primary" disabled={saving}>{saving ? "Creating…" : "Create account"}</button></div>
   </form>;
 }

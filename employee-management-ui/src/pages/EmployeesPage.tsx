@@ -20,9 +20,9 @@ import {
   updateEmployee,
 } from "../services/employees";
 import type { Employee, EmployeeInput } from "../types/employee";
-import type { UserAccount } from "../types/auth";
+import type { UserAccount, UserRole } from "../types/auth";
 import type { Department, Designation } from "../types/modules";
-import { getErrorMessage } from "../utils/errors";
+import { getErrorMessage, getFieldErrors } from "../utils/errors";
 import { PageFrame } from "./PageFrame";
 
 type ToastMessage = { message: string; type: "success" | "error" };
@@ -40,6 +40,7 @@ export function EmployeesPage() {
   const [editing, setEditing] = useState<Employee | null>(null);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [formFieldErrors, setFormFieldErrors] = useState<Record<string, string>>({});
   const saveLocked = useRef(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -71,12 +72,14 @@ export function EmployeesPage() {
   const openCreate = () => {
     setEditing(null);
     setFormError("");
+    setFormFieldErrors({});
     setFormOpen(true);
   };
 
   const edit = async (employee: Employee) => {
     try {
       setFormError("");
+      setFormFieldErrors({});
       setEditing(await getEmployee(employee.id));
       setFormOpen(true);
     } catch (reason) {
@@ -92,6 +95,7 @@ export function EmployeesPage() {
     saveLocked.current = true;
     setSaving(true);
     setFormError("");
+    setFormFieldErrors({});
     try {
       if (editing) await updateEmployee(editing.id, input);
       else await createEmployee(input);
@@ -102,8 +106,14 @@ export function EmployeesPage() {
       setFormOpen(false);
       await refresh();
     } catch (reason) {
-      const message = getErrorMessage(reason, "Could not save employee.");
-      setFormError(message);
+      const fieldErrors = getFieldErrors(reason);
+      setFormFieldErrors(fieldErrors);
+      if (fieldErrors.reportingManagerId) {
+        void getEmployees().then(setEmployees).catch(() => undefined);
+      }
+      if (!Object.keys(fieldErrors).length) {
+        setToast({ message: getErrorMessage(reason, "Could not save employee."), type: "error" });
+      }
     } finally {
       saveLocked.current = false;
       setSaving(false);
@@ -231,7 +241,8 @@ export function EmployeesPage() {
             designations={designations}
             saving={saving}
             serverError={formError}
-            onClearServerError={() => setFormError("")}
+            serverFieldErrors={formFieldErrors}
+            onClearServerError={() => { setFormError(""); setFormFieldErrors({}); }}
             onCancel={() => setFormOpen(false)}
             onSubmit={save}
           />
@@ -262,6 +273,7 @@ export function EmployeeDetailPage() {
   const [accountLoading, setAccountLoading] = useState(false);
   const [accountError, setAccountError] = useState("");
   const [provisioningAccount, setProvisioningAccount] = useState(false);
+  const [provisioningRole, setProvisioningRole] = useState<UserRole>("EMPLOYEE");
   const [provisioningOpen, setProvisioningOpen] = useState(false);
   const accountProvisionLocked = useRef(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -271,6 +283,7 @@ export function EmployeeDetailPage() {
   const [loadingFormData, setLoadingFormData] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
+  const [formFieldErrors, setFormFieldErrors] = useState<Record<string, string>>({});
   const saveLocked = useRef(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -328,6 +341,7 @@ export function EmployeeDetailPage() {
     if (!employee) return;
     setLoadingFormData(true);
     setFormError("");
+    setFormFieldErrors({});
     try {
       const [staff, depts, roles] = await Promise.all([
         getEmployees(),
@@ -353,17 +367,17 @@ export function EmployeeDetailPage() {
     accountProvisionLocked.current = true;
     setProvisioningAccount(true);
     try {
-      const created = await createAccount({
+      const result = await createAccount({
         email: employee.email,
         displayName: employee.name,
-        role: "EMPLOYEE",
+        role: provisioningRole,
         employeeId: employee.id,
       });
-      setAccount(created);
+      setAccount(result.account);
       setProvisioningOpen(false);
-      setToast({ message: "Employee account setup invitation sent.", type: "success" });
+      setToast({ message: result.message, type: result.setupEmailSent ? "success" : "error" });
     } catch (reason) {
-      setToast({ message: getErrorMessage(reason, "Could not set up the employee account."), type: "error" });
+      setToast({ message: getErrorMessage(reason, "Could not set up the account."), type: "error" });
     } finally {
       accountProvisionLocked.current = false;
       setProvisioningAccount(false);
@@ -375,6 +389,7 @@ export function EmployeeDetailPage() {
     saveLocked.current = true;
     setSaving(true);
     setFormError("");
+    setFormFieldErrors({});
     try {
       const updated = await updateEmployee(employee.id, input);
       setEmployee(updated);
@@ -394,9 +409,14 @@ export function EmployeeDetailPage() {
         }
       }
     } catch (reason) {
-      const message = getErrorMessage(reason, "Could not save employee.");
-      setFormError(message);
-      setToast({ message, type: "error" });
+      const fieldErrors = getFieldErrors(reason);
+      setFormFieldErrors(fieldErrors);
+      if (fieldErrors.reportingManagerId) {
+        void getEmployees().then(setEmployees).catch(() => undefined);
+      }
+      if (!Object.keys(fieldErrors).length) {
+        setToast({ message: getErrorMessage(reason, "Could not save employee."), type: "error" });
+      }
     } finally {
       saveLocked.current = false;
       setSaving(false);
@@ -571,7 +591,7 @@ export function EmployeeDetailPage() {
               ) : (
                 <div className="employee-account-message">
                   No user account is linked to this employee. {employee.email ? (
-                    <button className="button button-secondary" onClick={() => setProvisioningOpen(true)}>Set up employee account</button>
+                    <button className="button button-secondary" onClick={() => { setProvisioningRole("EMPLOYEE"); setProvisioningOpen(true); }}>Set up account</button>
                   ) : (
                     <span>Add an email address to the employee record before provisioning an account.</span>
                   )}
@@ -595,7 +615,8 @@ export function EmployeeDetailPage() {
             designations={designations}
             saving={saving}
             serverError={formError}
-            onClearServerError={() => setFormError("")}
+            serverFieldErrors={formFieldErrors}
+            onClearServerError={() => { setFormError(""); setFormFieldErrors({}); }}
             onCancel={() => setFormOpen(false)}
             onSubmit={save}
           />
@@ -608,7 +629,7 @@ export function EmployeeDetailPage() {
             <dl className="employee-info-grid">
               <InfoField label="Employee" value={employee.name} />
               <InfoField label="Registered email" value={employee.email} />
-              <InfoField label="Role" value="EMPLOYEE" />
+              <label>Account role <span className="required-mark" aria-hidden="true">*</span><select value={provisioningRole} onChange={(event) => setProvisioningRole(event.target.value as UserRole)}><option value="EMPLOYEE">EMPLOYEE</option><option value="MANAGER">MANAGER</option><option value="HR">HR</option><option value="ADMIN">ADMIN</option></select></label>
             </dl>
             <div className="form-actions">
               <button type="button" className="button button-secondary" disabled={provisioningAccount} onClick={() => setProvisioningOpen(false)}>Cancel</button>

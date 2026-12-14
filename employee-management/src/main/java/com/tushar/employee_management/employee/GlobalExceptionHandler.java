@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import com.tushar.employee_management.auth.AccountProvisioningException;
 import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
@@ -30,6 +31,21 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> handleBusinessValidation(EmployeeValidationException exception) {
         return Map.of("message", exception.getMessage());
+    }
+
+    @ExceptionHandler(ReportingManagerException.class)
+    public ResponseEntity<Map<String, Object>> handleReportingManager(ReportingManagerException exception) {
+        return ResponseEntity.status(exception.getStatus()).body(Map.of(
+                "message", exception.getMessage(),
+                "field", "reportingManagerId",
+                "errors", Map.of("reportingManagerId", exception.getMessage())));
+    }
+
+    @ExceptionHandler(AccountProvisioningException.class)
+    public ResponseEntity<Map<String, Object>> handleAccountProvisioning(AccountProvisioningException exception) {
+        return ResponseEntity.status(exception.getStatus()).body(Map.of(
+                "message", exception.getMessage(), "field", exception.getField(),
+                "errors", Map.of(exception.getField(), exception.getMessage())));
     }
 
     @ExceptionHandler({BusinessConflictException.class, DataIntegrityViolationException.class})

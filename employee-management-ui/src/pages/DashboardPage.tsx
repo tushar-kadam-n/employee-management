@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../components/Icon";
+import { toast } from "../components/Toast";
 import { VerificationBadge } from "../components/VerificationBadge";
 import { useAuth } from "../contexts/AuthContext";
 import { getMonthlyAttendance } from "../services/attendance";
@@ -9,6 +10,7 @@ import {
   getPersonalDashboard,
 } from "../services/dashboard";
 import { getLeaveRequests } from "../services/leaves";
+import { getErrorMessage } from "../utils/errors";
 import type {
   Attendance,
   DashboardSummary,
@@ -55,14 +57,17 @@ export function DashboardPage() {
         }
         setPersonal(summary);
       }
-    } catch {
-      setError(
-        "Dashboard data is unavailable. Check your account access and backend connection.",
+    } catch (reason) {
+      const message = getErrorMessage(
+        reason,
+        "Dashboard data could not be loaded. Check your connection and try again.",
       );
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
-  }, [user?.role]);
+  }, [user?.id, user?.employeeId, user?.role]);
 
   useEffect(() => {
     void refresh();
@@ -81,7 +86,7 @@ export function DashboardPage() {
     return (
       <PageFrame title="Dashboard">
         <div className="state-panel error-panel" role="alert">
-          <p>{error}</p>
+          <p>Dashboard data could not be loaded.</p>
           <button
             className="button button-secondary"
             onClick={() => void refresh()}

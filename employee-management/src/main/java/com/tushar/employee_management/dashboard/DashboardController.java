@@ -13,6 +13,15 @@ import org.springframework.security.oauth2.jwt.Jwt;
 public class DashboardController {
     private final DashboardService service;
     public DashboardController(DashboardService service) { this.service=service; }
-    @GetMapping("/dashboard/summary") @PreAuthorize("hasAnyRole('ADMIN','HR')") public DashboardResponse summary(@RequestParam(defaultValue="6") int months) { return service.summary(months); }
-    @GetMapping("/dashboard/personal") @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')") public PersonalDashboardResponse personal(@AuthenticationPrincipal Jwt jwt) { return service.personal(jwt); }
+    @GetMapping("/dashboard/summary")
+    @PreAuthorize("hasAnyRole('ADMIN','HR')")
+    public DashboardResponse summary(@RequestParam(defaultValue = "6") int months) {
+        return service.summary(months);
+    }
+
+    @GetMapping("/dashboard/personal")
+    @PreAuthorize("hasAnyRole('MANAGER','EMPLOYEE')")
+    public PersonalDashboardResponse personal(@AuthenticationPrincipal Jwt jwt) {
+        return service.personal(jwt);
+    }
 }

@@ -185,14 +185,16 @@ export function SetupAccountPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const passwordIsStrong = password.length >= 12 && password.length <= 72 && /[a-z]/.test(password) && /[A-Z]/.test(password) && /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
+  const passwordError = submitted && !passwordIsStrong ? "Use 12–72 characters with lowercase, uppercase, a number, and a symbol." : "";
+  const confirmError = submitted && password !== confirm ? "Passwords do not match." : "";
   async function submit(event: FormEvent) {
     event.preventDefault();
+    setSubmitted(true);
     setError("");
     setMessage("");
-    if (password !== confirm) {
-      setError("Passwords do not match.");
-      return;
-    }
+    if (!passwordIsStrong || password !== confirm) return;
     setBusy(true);
     try {
       setMessage(await setupAccount(token, password));
@@ -215,7 +217,7 @@ export function SetupAccountPage() {
           The setup link does not contain a token.
         </p>
       ) : (
-        <form className="login-form" onSubmit={(event) => void submit(event)}>
+        <form className="login-form" noValidate onSubmit={(event) => void submit(event)}>
           <label>
             New password{" "}
             <span className="required-mark" aria-hidden="true">
@@ -228,8 +230,11 @@ export function SetupAccountPage() {
               type="password"
               autoComplete="new-password"
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? "setup-password-error" : undefined}
+              onChange={(event) => { setPassword(event.target.value); setError(""); }}
             />
+            {passwordError && <small className="field-error" id="setup-password-error">{passwordError}</small>}
           </label>
           <label>
             Confirm password{" "}
@@ -243,8 +248,11 @@ export function SetupAccountPage() {
               type="password"
               autoComplete="new-password"
               value={confirm}
-              onChange={(event) => setConfirm(event.target.value)}
+              aria-invalid={Boolean(confirmError)}
+              aria-describedby={confirmError ? "setup-confirm-error" : undefined}
+              onChange={(event) => { setConfirm(event.target.value); setError(""); }}
             />
+            {confirmError && <small className="field-error" id="setup-confirm-error">{confirmError}</small>}
           </label>
           {message && (
             <p role="status" className="success-message">

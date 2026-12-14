@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 public class DevelopmentEmailDelivery implements EmailDelivery {
     private static final Logger log = LoggerFactory.getLogger(DevelopmentEmailDelivery.class);
     @Override public void send(String recipient, String subject, String text) {
-        log.info("[DEV EMAIL] recipient={} subject={} body={}", recipient, subject, text);
+        String sanitized = text.replaceAll("(?i)([?&]token=)[^&\\s]+", "$1[REDACTED]");
+        log.info("[DEV EMAIL] recipient={} subject={} body={}", recipient, subject, sanitized);
     }
 }

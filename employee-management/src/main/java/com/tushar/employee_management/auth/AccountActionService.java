@@ -63,19 +63,31 @@ public class AccountActionService {
     }
 
     @Transactional
-    public void sendAccountSetup(UserAccount account) {
-        if (!account.isSetupRequired() || isCoolingDown(account, AccountTokenType.ACCOUNT_SETUP)) return;
+    public SetupEmailResult sendAccountSetup(UserAccount requestedAccount) {
+        UserAccount account = accounts.lockById(requestedAccount.getId()).orElse(requestedAccount);
+        if (!account.isSetupRequired()) return new SetupEmailResult(SetupEmailResult.Status.ALREADY_ACTIVATED, "This account is already activated.");
+        if (isCoolingDown(account, AccountTokenType.ACCOUNT_SETUP)) return new SetupEmailResult(SetupEmailResult.Status.THROTTLED, "Please wait before requesting another setup email.");
         String token = issue(account, AccountTokenType.ACCOUNT_SETUP, setupTtl);
         String link = UriComponentsBuilder.fromUriString(frontendUrl).path("/setup-account").queryParam("token", token).build().toUriString();
-        sendSafely(account.getEmail(), "Set up your EMS account", "Set your password and activate your account using this link. It expires in " + Math.max(1, setupTtl / 86400) + " day(s):\n" + link);
+        boolean sent = sendSafely(account.getEmail(), "Set up your EMS account", "Set your password and activate your account using this link. It expires in " + Math.max(1, setupTtl / 86400) + " day(s):\n" + link);
+        return sent
+                ? new SetupEmailResult(SetupEmailResult.Status.SENT, "Account setup email sent.")
+                : new SetupEmailResult(SetupEmailResult.Status.DELIVERY_FAILED, "The account was created, but its setup email could not be delivered. Retry from account management.");
     }
 
     @Transactional
     public void setupAccount(String rawToken, String newPassword) {
         validatePassword(newPassword);
-        AccountActionToken token = findValid(rawToken, AccountTokenType.ACCOUNT_SETUP);
-        UserAccount account = token.getAccount();
-        if (!account.isSetupRequired()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This account setup link has already been used.");
+        if (rawToken == null || rawToken.isBlank()) throw invalidSetupLink();
+        String tokenHash = hash(rawToken);
+        AccountActionToken firstRead = tokens.findByTokenHash(tokenHash).orElseThrow(this::invalidSetupLink);
+        UserAccount account = accounts.lockById(firstRead.getAccount().getId())
+                .orElseThrow(this::invalidSetupLink);
+        AccountActionToken token = tokens.findByTokenHashForUpdate(tokenHash).orElseThrow(this::invalidSetupLink);
+        if (!token.getAccount().getId().equals(account.getId()) || !isValid(token, AccountTokenType.ACCOUNT_SETUP)) {
+            throw invalidSetupLink();
+        }
+        if (!account.isSetupRequired()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This account is already activated.");
         token.consume(Instant.now());
         account.setPasswordHash(passwordEncoder.encode(newPassword));
         account.setEmailVerified(true);
@@ -130,15 +142,29 @@ public class AccountActionService {
                 .map(last -> last.getCreatedAt().plusSeconds(resendCooldownSeconds).isAfter(Instant.now())).orElse(false);
     }
 
-    private void sendSafely(String to,String subject,String body){try{email.send(to,subject,body);}catch(RuntimeException ex){log.error("Account email delivery failed for configured mail service.",ex);}}
+    private boolean sendSafely(String to,String subject,String body){
+        try { email.send(to,subject,body); return true; }
+        catch (RuntimeException exception) {
+            log.warn("Account email delivery failed; recipient can request a new message through account management.");
+            return false;
+        }
+    }
 
     private AccountActionToken findValid(String raw, AccountTokenType type) {
         if (raw == null || raw.isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link is invalid or expired.");
-        AccountActionToken token = tokens.findByTokenHash(hash(raw)).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link is invalid or expired."));
-        if (token.getType() != type || token.getConsumedAt() != null || !token.getExpiresAt().isAfter(Instant.now())) {
+        AccountActionToken token = tokens.findByTokenHash(hash(raw)).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link is invalid or expired or has already been used."));
+        if (!isValid(token, type)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This link is invalid or expired or has already been used.");
         }
         return token;
+    }
+
+    private boolean isValid(AccountActionToken token, AccountTokenType type) {
+        return token.getType() == type && token.getConsumedAt() == null && token.getExpiresAt().isAfter(Instant.now());
+    }
+
+    private ResponseStatusException invalidSetupLink() {
+        return new ResponseStatusException(HttpStatus.BAD_REQUEST, "This setup link is invalid, expired, or has already been used.");
     }
 
     private String hash(String raw) {

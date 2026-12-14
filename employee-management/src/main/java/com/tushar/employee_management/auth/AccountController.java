@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import jakarta.validation.Valid;
 
@@ -29,7 +31,20 @@ public class AccountController {
     public List<AccountResponse> list() { return accountService.list(); }
 
     @PostMapping
-    public AccountResponse create(@Valid @RequestBody AccountCreateRequest request) { return accountService.create(request); }
+    @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
+    public AccountProvisioningResponse create(@Valid @RequestBody AccountCreateRequest request) { return accountService.create(request); }
+
+    @PostMapping("/{id}/setup-email")
+    public ResponseEntity<SetupEmailResult> resendSetupEmail(@PathVariable Long id) {
+        SetupEmailResult result = accountService.resendSetupEmail(id);
+        HttpStatus status = switch (result.status()) {
+            case SENT -> HttpStatus.OK;
+            case DELIVERY_FAILED -> HttpStatus.SERVICE_UNAVAILABLE;
+            case THROTTLED -> HttpStatus.TOO_MANY_REQUESTS;
+            case ALREADY_ACTIVATED -> HttpStatus.CONFLICT;
+        };
+        return ResponseEntity.status(status).body(result);
+    }
 
     @PatchMapping("/{id}/role")
     public AccountResponse updateRole(@PathVariable Long id, @Valid @RequestBody AccountRoleRequest request,

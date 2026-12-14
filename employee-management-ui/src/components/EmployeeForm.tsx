@@ -11,6 +11,7 @@ interface Props {
   designations: Designation[];
   saving: boolean;
   serverError?: string;
+  serverFieldErrors?: Record<string, string>;
   onClearServerError?: () => void;
   onCancel: () => void;
   onSubmit: (input: EmployeeInput) => Promise<void>;
@@ -25,6 +26,7 @@ export function EmployeeForm({
   designations,
   saving,
   serverError,
+  serverFieldErrors = {},
   onClearServerError,
   onCancel,
   onSubmit,
@@ -117,6 +119,13 @@ export function EmployeeForm({
   const departmentDesignations = designations.filter(
     (item) => !item.departmentId || item.departmentId === values.departmentId,
   );
+  const inactiveAssignedManager = employees.find(
+    (item) => item.id === values.reportingManagerId && item.employmentStatus !== "ACTIVE",
+  );
+  const managerUnavailable = initialEmployee?.reportingManagerId === values.reportingManagerId
+    && values.reportingManagerId !== null
+    && !employees.some((item) => item.id === values.reportingManagerId);
+  const reportingManagerError = serverFieldErrors.reportingManagerId;
 
   return (
     <form
@@ -314,6 +323,8 @@ export function EmployeeForm({
             Reporting manager
             <select
               value={values.reportingManagerId ?? ""}
+              aria-invalid={Boolean(reportingManagerError)}
+              aria-describedby={reportingManagerError ? "employee-manager-error" : undefined}
               onChange={(event) =>
                 change(
                   "reportingManagerId",
@@ -322,6 +333,16 @@ export function EmployeeForm({
               }
             >
               <option value="">No manager</option>
+              {inactiveAssignedManager && (
+                <option value={inactiveAssignedManager.id} disabled>
+                  {inactiveAssignedManager.name} (inactive — current assignment)
+                </option>
+              )}
+              {managerUnavailable && values.reportingManagerId !== null && (
+                <option value={values.reportingManagerId} disabled>
+                  Current manager unavailable (#{values.reportingManagerId})
+                </option>
+              )}
               {employees
                 .filter(
                   (item) =>
@@ -334,6 +355,15 @@ export function EmployeeForm({
                   </option>
                 ))}
             </select>
+            {inactiveAssignedManager && (
+              <small className="field-hint">This existing manager is inactive. The relationship will be kept unless you change it or select no manager.</small>
+            )}
+            {managerUnavailable && (
+              <small className="field-hint">The current manager is unavailable. Choose an active manager or select no manager to clear the relationship.</small>
+            )}
+            {reportingManagerError && (
+              <small className="field-error" id="employee-manager-error">{reportingManagerError}</small>
+            )}
           </label>
         </div>
       </fieldset>

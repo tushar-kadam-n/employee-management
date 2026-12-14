@@ -12,7 +12,6 @@ import com.tushar.employee_management.employee.Employee;
 import com.tushar.employee_management.employee.BusinessConflictException;
 import com.tushar.employee_management.employee.EmployeeNotFoundException;
 import com.tushar.employee_management.employee.EmployeeRepository;
-import com.tushar.employee_management.employee.EmployeeValidationException;
 
 @Service
 public class AccountService {
@@ -38,15 +37,19 @@ public class AccountService {
     }
 
     @Transactional
-    public AccountResponse create(AccountCreateRequest request) {
+    public AccountProvisioningResponse create(AccountCreateRequest request) {
         String email = request.email().trim().toLowerCase(Locale.ROOT);
-        if (accounts.existsByEmailIgnoreCase(email)) throw new BusinessConflictException("An account with this email already exists.");
-        Employee employee = request.employeeId() == null ? null : employees.findById(request.employeeId())
+        Employee employee = request.employeeId() == null ? null : employees.lockById(request.employeeId())
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
+        if (employee == null && (request.role() == UserRole.MANAGER || request.role() == UserRole.EMPLOYEE)) {
+            throw new AccountProvisioningException("employeeId", org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "A Manager or Employee account must be linked to an employee record.");
+        }
         if (employee != null) {
             validateEmployeeEmail(employee, email);
             if (employee.getUserAccount() != null) throw new BusinessConflictException("This employee already has a linked account.");
         }
+        if (accounts.existsByEmailIgnoreCase(email)) throw new BusinessConflictException("An account with this email already exists.");
 
         UserAccount account = new UserAccount();
         account.setEmail(email);
@@ -61,14 +64,29 @@ public class AccountService {
             employee.setUserAccount(account);
             employees.save(employee);
         }
-        accountActions.sendAccountSetup(account);
+        SetupEmailResult setupEmail = accountActions.sendAccountSetup(account);
         audit.record("ACCOUNT_CREATED", "admin", "account:" + account.getId());
-        return toResponse(account);
+        return new AccountProvisioningResponse(toResponse(account),
+                setupEmail.status() == SetupEmailResult.Status.SENT,
+                setupEmail.status() == SetupEmailResult.Status.SENT
+                        ? "Account created and setup email sent."
+                        : setupEmail.message());
+    }
+
+    @Transactional
+    public SetupEmailResult resendSetupEmail(Long id) {
+        UserAccount account = accounts.lockById(id).orElseThrow(() -> new EmployeeNotFoundException("Account not found"));
+        return accountActions.sendAccountSetup(account);
     }
 
     @Transactional
     public AccountResponse updateRole(Long id, UserRole role, UserAccount currentUser) {
         UserAccount account = accounts.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Account not found"));
+        if ((role == UserRole.MANAGER || role == UserRole.EMPLOYEE)
+                && employees.findByUserAccount_Id(id).isEmpty()) {
+            throw new AccountProvisioningException("role", org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "A Manager or Employee account must be linked to an employee record.");
+        }
         if (account.getId().equals(currentUser.getId()) && account.getRole() != role) throw new AccessDeniedException("You cannot change your own role.");
         if (account.getRole() != role) {
             account.setRole(role);
@@ -92,12 +110,20 @@ public class AccountService {
 
     @Transactional
     public AccountResponse updateEmployeeLink(Long id, Long employeeId) {
-        UserAccount account = accounts.findById(id).orElseThrow(() -> new EmployeeNotFoundException("Account not found"));
-        Employee newEmployee = employeeId == null ? null : employees.findById(employeeId)
+        UserAccount account = accounts.lockById(id).orElseThrow(() -> new EmployeeNotFoundException("Account not found"));
+        if (employeeId == null && (account.getRole() == UserRole.MANAGER || account.getRole() == UserRole.EMPLOYEE)) {
+            throw new AccountProvisioningException("employeeId", org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "A Manager or Employee account must remain linked to an employee record.");
+        }
+        Employee newEmployee = employeeId == null ? null : employees.lockById(employeeId)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found"));
         Employee currentEmployee = employees.findByUserAccount_Id(id).orElse(null);
-        if (newEmployee != null) validateEmployeeEmail(newEmployee, account.getEmail().trim().toLowerCase(Locale.ROOT));
-        if (currentEmployee != null && currentEmployee != newEmployee) currentEmployee.setUserAccount(null);
+        if (newEmployee != null) {
+            if (currentEmployee != null && !currentEmployee.getId().equals(newEmployee.getId()))
+                throw new BusinessConflictException("This account is already linked to another employee.");
+            validateEmployeeEmail(newEmployee, account.getEmail().trim().toLowerCase(Locale.ROOT));
+        }
+        if (currentEmployee != null && (newEmployee == null || !currentEmployee.getId().equals(newEmployee.getId()))) currentEmployee.setUserAccount(null);
         if (newEmployee != null) {
             if (newEmployee.getUserAccount() != null && !newEmployee.getUserAccount().getId().equals(id))
                 throw new BusinessConflictException("This employee is already linked to another account.");
@@ -109,11 +135,9 @@ public class AccountService {
 
     private void validateEmployeeEmail(Employee employee, String accountEmail) {
         String registeredEmail = employee.getEmail();
-        if (registeredEmail == null || registeredEmail.isBlank()) {
-            throw new EmployeeValidationException("The selected employee does not have a registered email address.");
-        }
+        if (registeredEmail == null || registeredEmail.isBlank()) throw new AccountProvisioningException("email", org.springframework.http.HttpStatus.BAD_REQUEST, "The selected employee does not have a registered email address.");
         if (!registeredEmail.trim().equalsIgnoreCase(accountEmail)) {
-            throw new EmployeeValidationException("Account email must match the selected employee's registered email address.");
+            throw new AccountProvisioningException("email", org.springframework.http.HttpStatus.BAD_REQUEST, "Account email must match the selected employee's registered email address.");
         }
     }
 
@@ -131,7 +155,7 @@ public class AccountService {
     private AccountResponse toResponse(UserAccount account) {
         Long employeeId = employees.findByUserAccount_Id(account.getId()).map(Employee::getId).orElse(null);
         return new AccountResponse(account.getId(), account.getEmail(), account.getRole(), account.isEnabled(),
-                account.getCreatedAt(), account.getLastLoginAt(), employeeId, account.isEmailVerified(), account.isMobileVerified());
+                account.getCreatedAt(), account.getLastLoginAt(), employeeId, account.isEmailVerified(), account.isMobileVerified(), account.isSetupRequired());
     }
 
 }

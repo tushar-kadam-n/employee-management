@@ -34,6 +34,7 @@ export interface UserAccount {
   employeeId: number | null
   emailVerified: boolean
   mobileVerified: boolean
+  setupRequired: boolean
 }
 
 export interface LoginResponse {

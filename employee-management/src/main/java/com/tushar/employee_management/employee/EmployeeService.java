@@ -136,10 +136,37 @@ public class EmployeeService {
             throw new EmployeeValidationException("Designation belongs to a different department");
         }
         employee.setDesignation(designation == null ? trimToNull(request.designation()) : designation.getName());
-        Employee manager = request.reportingManagerId() == null ? null : findEmployee(request.reportingManagerId());
-        if (manager != null && employee.getId() != null && manager.getId().equals(employee.getId())) throw new EmployeeValidationException("An employee cannot report to themselves");
-        if(manager!=null&&employee.getId()!=null){java.util.Set<Long> seen=new java.util.HashSet<>();Employee ancestor=manager;while(ancestor!=null&&seen.add(ancestor.getId())){if(ancestor.getId().equals(employee.getId()))throw new EmployeeValidationException("Reporting manager assignment would create a reporting cycle");ancestor=ancestor.getReportingManager();}}
-        employee.setReportingManager(manager);
+        employee.setReportingManager(resolveReportingManager(employee, request.reportingManagerId()));
+    }
+
+    private Employee resolveReportingManager(Employee employee, Long managerId) {
+        if (managerId == null) return null;
+        Employee manager = employeeRepository.findById(managerId)
+                .orElseThrow(() -> new ReportingManagerException(org.springframework.http.HttpStatus.NOT_FOUND,
+                        "The selected reporting manager was not found."));
+        boolean unchangedAssignment = employee.getId() != null
+                && employee.getReportingManager() != null
+                && employee.getReportingManager().getId().equals(managerId);
+        if (manager.getEmploymentStatus() != EmploymentStatus.ACTIVE && !unchangedAssignment) {
+            throw new ReportingManagerException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "The selected reporting manager is inactive. Choose an active employee or clear the manager.");
+        }
+
+        java.util.Set<Long> visited = new java.util.HashSet<>();
+        Employee ancestor = manager;
+        while (ancestor != null) {
+            Long ancestorId = ancestor.getId();
+            if (employee.getId() != null && employee.getId().equals(ancestorId)) {
+                throw new ReportingManagerException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "This reporting manager assignment would create a circular reporting relationship.");
+            }
+            if (!visited.add(ancestorId)) {
+                throw new ReportingManagerException(org.springframework.http.HttpStatus.BAD_REQUEST,
+                        "The selected reporting manager has an invalid circular reporting relationship.");
+            }
+            ancestor = ancestor.getReportingManager();
+        }
+        return manager;
     }
 
     private Department createDepartment(String name) {

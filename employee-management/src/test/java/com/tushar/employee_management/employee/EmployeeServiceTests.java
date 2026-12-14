@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import java.util.Optional;
+import org.springframework.http.HttpStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.tushar.employee_management.attendance.AttendanceRepository;
@@ -62,6 +63,99 @@ class EmployeeServiceTests {
         when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department));
         EmployeeRequestDTO request = new EmployeeRequestDTO("Cycle Example", null, null, null, null, null, null, null,
                 "Engineering", null, null, null, null, null, 2L, null);
-        assertThrows(EmployeeValidationException.class, () -> service.updateEmployee(1L, request));
+        ReportingManagerException exception = assertThrows(ReportingManagerException.class,
+                () -> service.updateEmployee(1L, request));
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatus());
+    }
+
+    @Test void createsEmployeeWithAnActiveEmployeeManager() {
+        Employee manager = employee(3L, "Active Manager", EmploymentStatus.ACTIVE);
+        Department department = department();
+        when(employees.findById(3L)).thenReturn(Optional.of(manager));
+        when(employees.findByEmailIgnoreCase("")).thenReturn(Optional.empty());
+        when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department));
+        when(employees.save(any())).thenAnswer(call -> { Employee saved = call.getArgument(0); saved.setId(8L); return saved; });
+
+        var response = service.createEmployee(request("New Report", 3L));
+
+        assertEquals(3L, response.reportingManagerId());
+        assertEquals("Active Manager", response.reportingManagerName());
+    }
+
+    @Test void rejectsMissingAndInactiveManagersWithSpecificStatuses() {
+        Department department = department();
+        when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department));
+        when(employees.findByEmailIgnoreCase("")).thenReturn(Optional.empty());
+        when(employees.findById(55L)).thenReturn(Optional.empty());
+        Employee inactive = employee(56L, "Inactive Manager", EmploymentStatus.INACTIVE);
+        when(employees.findById(56L)).thenReturn(Optional.of(inactive));
+
+        ReportingManagerException missing = assertThrows(ReportingManagerException.class,
+                () -> service.createEmployee(request("Missing Manager Report", 55L)));
+        ReportingManagerException unavailable = assertThrows(ReportingManagerException.class,
+                () -> service.createEmployee(request("Inactive Manager Report", 56L)));
+
+        assertEquals(HttpStatus.NOT_FOUND, missing.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, unavailable.getStatus());
+    }
+
+    @Test void rejectsSelfAndIndirectCircularAssignments() {
+        Employee employee = employee(1L, "Employee", EmploymentStatus.ACTIVE);
+        Employee manager = employee(2L, "Manager", EmploymentStatus.ACTIVE);
+        Employee upperManager = employee(3L, "Upper Manager", EmploymentStatus.ACTIVE);
+        manager.setReportingManager(upperManager);
+        upperManager.setReportingManager(employee);
+        when(employees.findById(1L)).thenReturn(Optional.of(employee));
+        when(employees.findById(2L)).thenReturn(Optional.of(manager));
+        when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department()));
+        when(employees.findByEmailIgnoreCase("")).thenReturn(Optional.empty());
+
+        ReportingManagerException self = assertThrows(ReportingManagerException.class,
+                () -> service.updateEmployee(1L, request("Employee", 1L)));
+        ReportingManagerException indirect = assertThrows(ReportingManagerException.class,
+                () -> service.updateEmployee(1L, request("Employee", 2L)));
+
+        assertEquals(HttpStatus.BAD_REQUEST, self.getStatus());
+        assertEquals(HttpStatus.BAD_REQUEST, indirect.getStatus());
+    }
+
+    @Test void preservesAnUnchangedInactiveManagerAndDoesNotReassignReportsOnDeactivation() {
+        Employee inactiveManager = employee(3L, "Manager", EmploymentStatus.INACTIVE);
+        Employee report = employee(4L, "Report", EmploymentStatus.ACTIVE);
+        report.setReportingManager(inactiveManager);
+        when(employees.findById(4L)).thenReturn(Optional.of(report));
+        when(employees.findById(3L)).thenReturn(Optional.of(inactiveManager));
+        when(departments.findByNameIgnoreCase("Engineering")).thenReturn(Optional.of(department()));
+        when(employees.findByEmailIgnoreCase("")).thenReturn(Optional.empty());
+        when(employees.save(any())).thenAnswer(call -> call.getArgument(0));
+
+        var updated = service.updateEmployee(4L, request("Report Updated", 3L));
+        service.setEmploymentStatus(3L, EmploymentStatus.INACTIVE);
+
+        assertEquals(3L, updated.reportingManagerId());
+        assertEquals(3L, report.getReportingManager().getId());
+        assertEquals(EmploymentStatus.INACTIVE, inactiveManager.getEmploymentStatus());
+    }
+
+    private EmployeeRequestDTO request(String name, Long managerId) {
+        return new EmployeeRequestDTO(name, null, null, null, null, null, null, null,
+                "Engineering", null, null, null, null, null, managerId, null);
+    }
+
+    private Employee employee(Long id, String name, EmploymentStatus status) {
+        Employee employee = new Employee();
+        employee.setId(id);
+        employee.setName(name);
+        employee.setFirstName(name);
+        employee.setDepartment("Engineering");
+        employee.setEmploymentStatus(status);
+        return employee;
+    }
+
+    private Department department() {
+        Department department = new Department();
+        department.setId(1L);
+        department.setName("Engineering");
+        return department;
     }
 }
